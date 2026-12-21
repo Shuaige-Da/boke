@@ -8,8 +8,8 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, ConfigDict, Field
 
 from ..database import DB
-from ..policy import readable, config, visible_post
-from .library import markdown
+from ..policy import access_record, readable, config, visible_post
+from .library import Access, markdown
 from .auth import Admin
 
 router = APIRouter(prefix="/api", tags=["文章与草稿"])
@@ -25,7 +25,7 @@ class Article(BaseModel):
     published: bool = False
     version: int = Field(default=1, ge=1)
     folder: str = Field(default="", max_length=90)
-    access: Literal["inherit", "owner", "public"] = "inherit"
+    access: Access = "public"
     summary: str = Field(default="", max_length=1000)
     tags: str = Field(default="", max_length=500)
     slug: str = Field(default="", max_length=160, pattern=r"^[\w-]*$")
@@ -54,7 +54,7 @@ class Article(BaseModel):
 def published_posts(db: DB):
     cfg = config(db)
     return [
-        dict(p)
+        access_record(p)
         for p in db.execute("SELECT * FROM posts WHERE published=1 AND deleted=0 ORDER BY id")
         if readable(cfg, p)
     ]
@@ -69,7 +69,7 @@ def render_post(id: int, db: DB):
 
 @router.get("/admin/posts")
 def all_posts(db: DB, admin: Admin):
-    return [dict(r) for r in db.execute("SELECT * FROM posts ORDER BY id DESC")]
+    return [access_record(r) for r in db.execute("SELECT * FROM posts ORDER BY id DESC")]
 
 
 @router.post("/admin/posts", status_code=201, summary="新建草稿或发布文章")
@@ -121,7 +121,7 @@ class AccessChange(BaseModel):
     # 单独校验权限字段，避免从列表操作时意外更新正文或发布草稿。
     model_config = ConfigDict(extra="forbid")
     version: int = Field(ge=1)
-    access: Literal["public", "owner", "inherit"]
+    access: Access
 
 
 @router.patch("/admin/posts/{post_id}/access", summary="在文章列表修改单篇可见范围")
@@ -156,7 +156,7 @@ def recover(post_id: int, db: DB, admin: Admin):
 @router.get("/admin/posts/{post_id}/history")
 def history(post_id: int, db: DB, admin: Admin):
     return [
-        dict(stamp=r["stamp"], data=json.loads(r["payload"]))
+        dict(stamp=r["stamp"], data=access_record(json.loads(r["payload"])))
         for r in db.execute(
             "SELECT * FROM revisions WHERE post_id=? ORDER BY id DESC", (post_id,)
         )
@@ -166,7 +166,7 @@ def history(post_id: int, db: DB, admin: Admin):
 @router.get("/admin/autosaves")
 def drafts(db: DB, admin: Admin):
     return [
-        dict(key=r["key"], stamp=r["stamp"], data=json.loads(r["payload"]))
+        dict(key=r["key"], stamp=r["stamp"], data=access_record(json.loads(r["payload"])))
         for r in db.execute("SELECT * FROM autosaves ORDER BY stamp DESC")
     ]
 

@@ -79,6 +79,14 @@ def require(cfg, key):
         raise HTTPException(403, "该功能暂未开放")
 
 
+def access_record(row):
+    """旧内容和历史快照的继承权限原本就受上级限制，读取时归一化，不改原始备份。"""
+    data = dict(row)
+    if data.get("access") == "inherit":
+        data["access"] = "public"
+    return data
+
+
 def allowed(cfg, kind, group, visibility):
     # 私人目录优先于条目的“公开”，避免从其他入口读到被上级关闭的内容。
     return (
@@ -111,7 +119,7 @@ def migrate(db):
     for table, fields in {
         "posts": {
             "folder": "TEXT DEFAULT ''",
-            "access": "TEXT DEFAULT 'inherit'",
+            "access": "TEXT DEFAULT 'public'",
             "deleted": "INTEGER DEFAULT 0",
             "summary": "TEXT DEFAULT ''",
             "tags": "TEXT DEFAULT ''",

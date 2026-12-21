@@ -1,0 +1,36 @@
+<template id="choice-button">
+ <button type="button" ref="anchor" v-bind="$attrs" :class="[field?'fieldButton':'accessButton',tone,{expanded:open}]"
+   :aria-label="label" :aria-description="locked || caption" :title="locked || label+' · '+caption" :disabled="!!locked"
+   :aria-haspopup="locked?null:'menu'" :aria-expanded="locked?null:open"
+   @click="expand" @keydown.down.prevent="expand" @keydown.up.prevent="expand" @keydown.f4.prevent="expand">
+   <i v-if="!field" class="accessMark" aria-hidden="true"></i><span>{{caption}}</span><i v-if="!locked" class="accessChevron" aria-hidden="true"></i>
+ </button>
+ <choice-menu v-if="open" :anchor="$refs.anchor" :tone="tone" :label="label" :caption="caption"
+   :field="field" :options="options" :current="current" :review="review" @close="open=false" @pick="pick"></choice-menu>
+</template>
+<template id="choice-menu">
+ <teleport to="body">
+  <div ref="menu" :class="['permissionMenu',tone,{above,fieldMenu:field,visitorMenu:visitor}]" :style="position"
+       @keydown.esc.stop.prevent="close(true)" @keydown.tab="close(true)"
+       @keydown.down.stop.prevent="move(1)" @keydown.up.stop.prevent="move(-1)">
+   <button type="button" class="permissionCap" tabindex="-1" @click="close(true)" :aria-label="'收起'+label">
+    <i v-if="!field" class="accessMark" aria-hidden="true"></i><span>{{caption}}</span><i class="accessChevron" aria-hidden="true"></i>
+   </button>
+   <div class="permissionOptions" role="menu" :aria-label="label">
+    <button v-for="[key,name,disabled] in options" type="button" :key="key" :data-value="key" :disabled="disabled" :title="name"
+      role="menuitemradio" :aria-checked="key===current" tabindex="-1" @click="choose(key)">
+      <span>{{name}}</span><i v-if="key===current" aria-hidden="true"></i>
+    </button>
+   </div>
+  </div>
+ </teleport>
+</template>
+<template id="group-field">
+ <span class="groupField">
+  <input type="text" v-model.trim="text" :placeholder="placeholder" :aria-label="label" maxlength="90" autocomplete="off">
+  <span class="groupPicker" title="选择已有分组">
+   <field-choice :label="'选择已有分组 · '+label" v-model="text" :placeholder="placeholder"
+    :choices="[['','不分组'], ...(choices.length ? choices : [[null,'暂无分组，可直接输入新名称',true]])]"></field-choice>
+  </span>
+ </span>
+</template>

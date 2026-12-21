@@ -1,0 +1,326 @@
+.ruleGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(215px, 100%), 1fr));
+  gap: 10px 26px;
+}
+.rulePair {
+  display: grid;
+  grid-template-columns: minmax(0, 6.5em) max-content;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.groupRules .rulePair,
+.rulePair:only-child {
+  grid-template-columns: minmax(0, max-content) max-content;
+}
+
+.owner :is(.accessButton, .rowAction),
+.permissionMenu {
+  --ink: #ffdbab;
+  --tint: #ffc074;
+  --edge-color: #eac08d59;
+  --wash: #ffc88512;
+  font:
+    500 13px/1.2 "Microsoft Yahei UI",
+    "Microsoft Yahei",
+    sans-serif;
+  color: var(--ink);
+}
+.owner .accessButton.live,
+.permissionMenu.live {
+  --ink: #c4f2d6;
+  --tint: #93e5b5;
+  --edge-color: #a8edbc59;
+  --wash: #67c3991a;
+}
+.owner :is(.accessButton, .rowAction),
+.permissionCap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+.owner :is(.accessButton, .rowAction) {
+  flex: none;
+  min-width: 102px;
+  height: 34px;
+  padding: 0 12px;
+  border: 1px solid var(--edge-color);
+  border-radius: 999px;
+  background: linear-gradient(var(--wash), var(--wash)), #21171170;
+  box-shadow:
+    inset 0 1px #fff2d511,
+    0 2px 5px #18090214;
+  transition:
+    border-color 0.16s,
+    background-color 0.16s,
+    transform 0.16s;
+}
+.owner :is(.accessButton, .rowAction):not(:disabled):hover {
+  background-color: #49372e;
+  border-color: var(--tint);
+}
+.owner :is(.accessButton, .rowAction):active:not(:disabled) {
+  transform: scale(0.96);
+}
+.owner .rowAction {
+  min-width: 62px;
+}
+.owner .rowAction.remove {
+  --ink: #ffc2b5;
+  --tint: #ffa08e;
+  --edge-color: #ffac9954;
+  --wash: #f48a7512;
+}
+.owner .accessButton.expanded,
+.fieldButton.expanded {
+  opacity: 0;
+}
+.owner .accessButton:disabled {
+  cursor: default;
+  color: #e3ccb6;
+  background: #e3bc9810;
+  border-color: #ffd3ae30;
+  box-shadow: none;
+  opacity: 1;
+}
+.accessMark {
+  position: relative;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--tint);
+  box-shadow: 0 0 0 3px var(--wash);
+}
+.accessButton:disabled .accessMark {
+  width: 10px;
+  height: 8px;
+  margin-top: 4px;
+  border-radius: 2px;
+  background: currentColor;
+  box-shadow: none;
+}
+.accessButton:disabled .accessMark::before {
+  content: "";
+  position: absolute;
+  left: 1px;
+  bottom: 6px;
+  width: 8px;
+  height: 8px;
+  box-sizing: border-box;
+  border-radius: 5px;
+  border: 1.5px solid currentColor;
+}
+.accessChevron,
+.permissionOptions i {
+  width: 7px;
+  height: 7px;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: translateY(-2px) rotate(45deg);
+}
+.permissionMenu {
+  position: fixed;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--radius, 17px);
+  overflow: hidden;
+  background: linear-gradient(150deg, #574036ed, #291b19f7 86%);
+  backdrop-filter: blur(22px) saturate(135%);
+  box-shadow:
+    inset 0 0 0 1px var(--edge-color),
+    inset 0 1px #fff2d51c,
+    0 10px 32px #150a076b;
+  transform-origin: 50% calc(var(--cap) / 2);
+  visibility: hidden;
+}
+.permissionMenu.above {
+  flex-direction: column-reverse;
+  transform-origin: 50% calc(100% - var(--cap) / 2);
+}
+.permissionMenu.ready {
+  visibility: visible;
+}
+.permissionCap,
+.permissionOptions {
+  flex: none;
+}
+.permissionCap {
+  height: var(--cap);
+  background: var(--wash);
+}
+.permissionCap .accessChevron {
+  transform: translateY(2px) rotate(225deg);
+}
+.permissionOptions {
+  display: grid;
+  padding: 5px;
+  gap: 2px;
+  max-height: var(--room);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--edge-color) transparent;
+}
+.permissionOptions button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 12px;
+  color: #fff3e2;
+  height: 36px;
+  border-radius: 11px;
+}
+.permissionOptions button[aria-checked="true"] {
+  color: var(--ink);
+  background: var(--wash);
+}
+.permissionOptions button:hover {
+  background: #fff3d91c;
+}
+.permissionOptions button:focus-visible {
+  outline: 1px solid var(--tint);
+}
+.permissionOptions i {
+  width: 6px;
+  height: 11px;
+  transform: translateY(-1px) rotate(45deg);
+}
+.fieldButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+}
+.fieldButton .accessChevron {
+  flex: none;
+}
+.fieldButton span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.permissionMenu.fieldMenu {
+  --ink: #fff4dd;
+  --wash: #ffc8851c;
+  --edge-color: #ffeac549;
+}
+.fieldMenu.visitorMenu {
+  --ink: ivory;
+  --tint: #c8efff;
+  --wash: #badfff20;
+  --edge-color: #ffffff38;
+  background: linear-gradient(150deg, #314f61f5, #142d40fa);
+}
+.fieldMenu .permissionCap {
+  justify-content: space-between;
+  padding: 0 var(--pad);
+}
+.fieldMenu .permissionOptions {
+  grid-template-columns: minmax(0, 1fr);
+}
+.fieldMenu .permissionOptions button {
+  border-radius: var(--radius);
+  padding: 0 7px;
+  gap: 8px;
+  text-align: left;
+}
+.fieldMenu button:disabled {
+  opacity: 0.62;
+  cursor: default;
+}
+.fieldMenu button span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.fieldMenu button i {
+  flex: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .permissionMenu.ready {
+    animation: permissionOpen 0.36s cubic-bezier(0.29, 0.73, 0.33, 1) both;
+  }
+  .ready .permissionCap .accessChevron {
+    animation: turnChevron 0.23s ease-out;
+  }
+}
+@keyframes permissionOpen {
+  0% {
+    width: var(--initial-width);
+    margin-left: var(--initial-offset);
+    height: var(--cap);
+    transform: scale(1);
+  }
+  14% {
+    height: var(--cap);
+    transform: scale(1.024);
+  }
+  70% {
+    height: var(--end);
+    transform: scale(1.008, 1.025);
+  }
+  88% {
+    transform: scale(0.998, 0.993);
+  }
+  100% {
+    height: var(--end);
+    transform: scale(1);
+  }
+}
+@keyframes turnChevron {
+  from {
+    transform: translateY(-2px) rotate(45deg);
+  }
+}
+@media (max-width: 800px) {
+  .ruleGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px 12px;
+  }
+  .rulePair {
+    grid-template-columns: minmax(0, 1fr) max-content;
+    gap: 5px;
+    font-size: 12px;
+  }
+  .rulePair:only-child {
+    grid-column: 1/-1;
+    gap: 12px;
+  }
+  .groupRules {
+    grid-template-columns: 1fr;
+  }
+  .owner :is(.accessButton, .rowAction) {
+    min-width: 84px;
+    padding: 0 9px;
+    height: 34px;
+    font-size: 12px;
+    gap: 6px;
+  }
+  .owner .rowAction {
+    min-width: 46px;
+  }
+  .rulePair .accessMark:not(:only-child) {
+    display: none;
+  }
+  .rulePair .accessButton {
+    min-width: 72px;
+    padding: 0 7px;
+  }
+  .permissionOptions button {
+    height: 40px;
+  }
+}
+@media (max-width: 370px) {
+  .ruleGrid {
+    grid-template-columns: 1fr;
+  }
+  .rulePair {
+    grid-template-columns: minmax(0, 7em) max-content;
+  }
+}

@@ -64,7 +64,8 @@
   <!--ASSISTANT-->
   <div v-else class="scroller" :key="post?.[0]||panel">
    <div v-if="category===3" class="siteList">
-    <div class="filters"><input v-if="flags.search" placeholder="搜索名称或简介" v-model="filterWord"><select v-model="filterGroup"><option value="">全部分类</option><option v-for="g in [...new Set(resources('links').map(x=>x.folder).filter(Boolean))]">{{g}}</option></select></div>
+    <div class="filters"><input v-if="flags.search" placeholder="搜索名称或简介" v-model="filterWord"><field-choice label="网站分类" v-model="filterGroup"
+      :choices="[['','全部分类'], ...new Set(resources('links').map(x=>x.folder).filter(Boolean))]"></field-choice></div>
     <a v-for="x in publicLinks" :href="x.url" target="_blank" rel="noopener noreferrer" class="row"><b>{{x.title}} ↗</b><time>{{x.folder}}</time><span>{{x.description||x.url}}</span></a>
     <p v-if="!publicLinks.length">这里还没有匹配的网站。</p>
    </div>

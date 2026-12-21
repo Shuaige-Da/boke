@@ -36,7 +36,8 @@
   <div v-if="corner==='album'" class="gallery">
    <template v-if="resources('album').length">
     <div class="albumTop"><h2>摄影相册</h2>
-    <select class="photoSelect" v-model="photoGroup"><option value="">全部相册</option><option v-for="f in [...new Set(resources('album').map(x=>x.folder).filter(Boolean))]">{{f}}</option></select></div>
+    <field-choice label="相册分组" class="photoSelect" v-model="photoGroup"
+      :choices="[['','全部相册'], ...new Set(resources('album').map(x=>x.folder).filter(Boolean))]"></field-choice></div>
     <div class="shotGrid">
      <button v-for="(x,i) in photos" @click="viewShot=i" class="photoTile"><img loading="lazy" :alt="x.title" :src="'/api/files/'+x.id+'?thumb=1'">{{x.title}}</button>
     </div>

@@ -35,6 +35,7 @@ let blog;
 async function mountBlog() {
   await refreshSite();
   blog = createApp({
+    components: { FieldChoice },
     mixins: [cinematic, reader, attic, postOffice, study, seasonControl, portal, lakeAssistant],
     data: () => ({
       stage: "welcome",

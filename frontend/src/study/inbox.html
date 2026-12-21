@@ -3,16 +3,22 @@
  <label><input type="checkbox" v-model="pendingOnly"> 仅显示待审核 · {{pendingCount}}</label></div>
  <p v-if="!inbox.length" class="asideNote">没有符合条件的内容。</p>
  <article class="messageItem" v-for="{kind,entry:x} in inbox" :key="kind+x.id" :data-kind="kind">
-  <small>{{kind==='mail'?'留言':'文章评论'}}　·　{{x.title||x.name}}　{{x.date}}　·　{{!x.approved?'待审核':x.hidden?'已隐藏':'审核通过'}}</small>
+  <div class="reviewLine">
+   <small>{{kind==='mail'?'留言':'文章评论'}}　·　{{x.title||x.name}}<template v-if="x.date">　{{x.date}}</template></small>
+   <access-choice review :label="'审核状态 · '+(x.title||x.name)" :value="reviewStatus(x)"
+     @choose="moderateEntry(kind,x,$event)"></access-choice>
+   <button @click="moderateEntry(kind,x,'delete')">删除</button>
+  </div>
   <p>{{x.text}}</p>
-  <textarea v-if="kind==='mail'" rows="2" placeholder="给访客回信（选填）" v-model="x.reply" maxlength="160"></textarea>
-  <div class="bar"><button class="primary" @click="moderateEntry(kind,x,'show')">{{kind==='mail'&&x.approved&&!x.hidden?'保存回信':'通过并公开'}}</button>
-   <button @click="moderateEntry(kind,x,'hide')">隐藏</button><button @click="moderateEntry(kind,x,'delete')">删除</button></div>
+  <div v-if="kind==='mail'" class="bar replyBar">
+   <textarea rows="2" placeholder="给访客回信（选填）" v-model="x.reply" maxlength="160"></textarea>
+   <button @click="moderateEntry(kind,x,'reply')">保存回信</button>
+  </div>
  </article>
 </template>
 <div v-if="locker==='ai'" class="ownerTalk">
  <div class="bar chatRow">
-  <select aria-label="书房对话" v-model.number="chatId"><option :value="0">新对话</option><option v-for="x in bot.chats" :value="x.id">{{x.title}}</option></select>
+  <field-choice label="书房对话" v-model="chatId" :choices="[[0,'新对话'], ...bot.chats.map(x=>[x.id,x.title])]"></field-choice>
   <button v-if="chatId" @click="chatId=0">＋ 新对话</button>
   <button v-if="chatId" @click="removeTalk">删除对话</button>
   <small>{{bot.model||'未连接模型'}}</small>

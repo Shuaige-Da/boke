@@ -56,7 +56,7 @@
   overflow-wrap: anywhere;
 }
 .filters input,
-.filters select,
+.filters .fieldButton,
 .photoSelect {
   border: 1px solid #ffffff38;
   border-radius: 6px;

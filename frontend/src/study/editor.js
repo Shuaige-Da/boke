@@ -83,29 +83,6 @@ const writingDesk = {
           this.autoList = await api("/admin/autosaves");
         });
     },
-    articleStatus(p) {
-      if (!p.published) return "草稿";
-      if (this.items.some((x) => x[4] === p.id)) return "游客可见";
-      return p.access === "owner" ? "仅房主" : "上级限制";
-    },
-    quickAccess(p, event) {
-      const access = event.target.value;
-      event.target.value = p.access;
-      this.runTask(async () => {
-        const result = await api("/admin/posts/" + p.id + "/access", "PATCH", {
-          version: p.version,
-          access,
-        });
-        Object.assign(p, result);
-
-        await refreshSite();
-        this.studyAlert = !p.published
-          ? "已更新权限，草稿仍未发布"
-          : this.articleStatus(p) === "上级限制"
-            ? "已保存，栏目或分组尚未开放"
-            : "已保存 · " + this.articleStatus(p);
-      });
-    },
     savePost(published) {
       if (!this.edit.title.trim()) {
         this.studyAlert = "请先填写标题，正文会继续自动保存";

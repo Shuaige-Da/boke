@@ -6,15 +6,11 @@
   </div>
   <template v-for="p in deskPosts" :key="p.id">
   <div class="ownerRow" :data-post="p.id">
-   <button class="entryName" @click="editPost(p)">{{p.title}}<small>{{p.folder||labels[p.category]}}　·　{{p.day}}　·　版本 {{p.version}}</small></button>
-   <label v-if="locker==='posts'" class="accessChoice" :title="articleStatus(p)+' · '+({public:'公开',owner:'仅房主',inherit:'继承栏目'})[p.access]">
-    <span :class="{live:articleStatus(p)==='游客可见'}">{{articleStatus(p)}} <i></i></span>
-    <select class="accessButton" :aria-label="'修改权限 · '+p.title" :value="p.access" @change="quickAccess(p,$event)">
-     <option value="inherit">继承栏目</option><option value="public">公开</option><option value="owner">仅房主</option>
-    </select>
-   </label>
-   <small v-else>仅房主</small>
-   <button @click="editPost(p)">打开</button><button @click="recyclePost(p)">移除</button>
+   <button class="entryName" @click="editPost(p)">{{p.title}}<small>{{p.folder||labels[p.category]}}　·　{{p.day}}　·　版本 {{p.version}}{{!p.published&&locker!=='study'?' · 草稿':''}}</small></button>
+   <access-choice :label="'修改权限 · '+p.title" :value="p.access" :locked="itemLock(p)"
+     @choose="quickAccess(p,$event)"></access-choice>
+   <button class="rowAction" @click="editPost(p)">打开</button>
+   <button class="rowAction remove" @click="recyclePost(p)">移除</button>
   </div>
   </template>
   <p v-if="!deskPosts.length" class="asideNote">还没有{{locker==='study'?'笔记':'文章'}}，试试新建或导入。</p>
@@ -22,19 +18,18 @@
  <div v-if="desk==='draft'" class="editor manuscript" @input="queueSave">
   <input class="entryTitle" aria-label="文章标题" placeholder="标题" v-model="edit.title" maxlength="200">
   <div class="bar">
-   <select v-if="locker!=='study'" v-model.number="edit.category" aria-label="栏目">
-    <option v-for="n in [1,2,6,7,9]" :value="n">{{labels[n]}}</option>
-    <option v-if="edit.category===4" :value="4">旧章节 · 已停用</option>
-   </select>
-   <input v-model.trim="edit.folder" placeholder="分组 / 课程" maxlength="90">
-   <select v-if="locker!=='study'" v-model="edit.access" aria-label="访问权限"><option value="inherit">继承栏目</option><option value="public">公开（受栏目限制）</option><option value="owner">仅房主</option></select>
+   <field-choice v-if="locker!=='study'" label="栏目" v-model="edit.category"
+     :choices="(edit.category===4?[1,2,6,7,9,4]:[1,2,6,7,9]).map(n=>[n,n===4?'旧章节 · 已停用':labels[n]])"></field-choice>
+   <group-field v-model="edit.folder" :choices="groupChoices" label="文章或笔记分组" placeholder="分组 / 课程"></group-field>
+   <access-choice v-if="locker!=='study'" label="访问权限" :value="edit.access" :locked="itemLock(edit)"
+     @choose="edit.access=$event;queueSave()"></access-choice>
    <label>排序 <input type="number" v-model.number="edit.position"></label>
 
   </div>
   <details v-if="locker!=='study'"><summary>摘要、标签、链接与封面</summary>
    <div class="bar"><input v-model="edit.summary" placeholder="文章摘要"><input v-model="edit.tags" placeholder="标签，用逗号分隔"><input v-model.trim="edit.slug" placeholder="文章别名，例如 fastapi-01"></div>
-   <div class="bar"><select v-model.number="edit.cover"><option :value="0">不设封面</option><option v-for="p in resources('album')" :value="p.id">{{p.title}}</option></select>
-   <select @change="insertPhoto($event.target.value);$event.target.value=''"><option value="">插入公开照片</option><option v-for="p in resources('album')" :value="p.id">{{p.title}}</option></select></div>
+   <div class="bar"><field-choice label="文章封面" v-model="edit.cover" :choices="[[0,'不设封面'], ...resources('album').map(p=>[p.id,p.title])]"></field-choice>
+   <field-choice label="插入公开照片" model-value="" @change="insertPhoto" :choices="[['','插入公开照片'], ...resources('album').map(p=>[p.id,p.title])]"></field-choice></div>
   </details>
   <!--SPLIT-->
   <div class="bar"><small>{{edit.body.length}} 字</small>

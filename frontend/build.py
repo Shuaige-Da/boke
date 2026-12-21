@@ -37,6 +37,7 @@ styles = [
     "study/study",
     "study/dashboard",
     "study/workspace",
+    "study/permissions",
     "app/assistant",
 ]
 scripts = [
@@ -61,6 +62,8 @@ scripts = [
     "study/split",
     "study/editor",
     "study/media",
+    "app/choices",
+    "study/permissions",
     "study/study",
     "app/ui",
 ]
@@ -95,6 +98,7 @@ for url in urls(styles + ["app/portal"], "css"):
     tags.append(f'<link rel="stylesheet" href="{url}">')
 tags += [
     '</head><body><div id="world" aria-hidden="true"></div>',
+    read("study/fields.html"),
     html,
     "<script>const assets=" + json.dumps(assets) + "</script>",
     '<script src="/vendor/pixi.js"></script>',

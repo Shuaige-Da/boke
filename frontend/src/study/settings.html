@@ -4,10 +4,10 @@
    <label>欢迎按钮<input v-model="prefs.welcome" maxlength="20" placeholder="进入博客"></label>
    <label>联系邮箱<input type="email" v-model.trim="prefs.email"></label>
    <label>GitHub<input type="url" v-model.trim="prefs.github" placeholder="个人主页链接"></label>
-   <label>默认背景<select v-model="prefs.background"><option value="window">湖畔窗前</option><option value="meadow">花坡</option></select></label>
-   <label>默认季节<select v-model="prefs.theme"><option value="auto">跟随月份</option><option v-for="(k,i) in seasonCodes" :value="k">{{seasonNames[i]}}</option></select></label>
-   <label>时钟<select v-model="prefs.clock"><option value="24">24 小时</option><option value="12">12 小时</option><option>日期</option></select></label>
-   <label>播放模式<select v-model="prefs.mode"><option>顺序</option><option>单曲</option><option>随机</option></select></label>
+   <label>默认背景<field-choice label="默认背景" v-model="prefs.background" :choices="[['window','湖畔窗前'],['meadow','花坡']]"></field-choice></label>
+   <label>默认季节<field-choice label="默认季节" v-model="prefs.theme" :choices="[['auto','跟随月份'], ...seasonCodes.map((k,i)=>[k,seasonNames[i]])]"></field-choice></label>
+   <label>时钟<field-choice label="时钟" v-model="prefs.clock" :choices="[['24','24 小时'],['12','12 小时'],'日期']"></field-choice></label>
+   <label>播放模式<field-choice label="播放模式" v-model="prefs.mode" :choices="['顺序','单曲','随机']"></field-choice></label>
    <label>默认音量 {{prefs.volume}}%<input type="range" v-model.number="prefs.volume" min="0" max="100"></label>
    <label>点击进入时播放音乐<input v-model="prefs.autoplay" type="checkbox"></label>
   </div>

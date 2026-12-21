@@ -170,7 +170,7 @@
 .owner .composer {
   background: #1e100d6e;
 }
-.owner .chatRow select {
+.owner .chatRow .fieldButton {
   flex: 1;
 }
 .owner .chatRow small {
@@ -228,7 +228,7 @@
   .owner .chatRow {
     flex-wrap: wrap;
   }
-  .owner .chatRow select {
+  .owner .chatRow .fieldButton {
     min-width: 115px;
     max-width: 100%;
   }

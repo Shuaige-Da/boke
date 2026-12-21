@@ -14,18 +14,18 @@ const mediaDesk = {
         .sort((a, b) => a.position - b.position);
     },
     groupChoices() {
-      return [
-        ...new Set(
-          [
-            ...this.inventory.filter((x) => x.kind === this.locker),
-            ...this.archive.filter((x) =>
-              this.locker === "study" ? x.category === 8 : this.locker === "posts" && x.category !== 8,
-            ),
-          ]
-            .filter((x) => !x.deleted && x.folder)
-            .map((x) => x.folder),
-        ),
-      ];
+      // 不依赖正在筛选的列表。学习笔记和上传的学习文档共用课程名。
+      const groups = new Set();
+      for (const item of this.inventory) {
+        if (item.kind === this.locker && !item.deleted && item.folder) groups.add(item.folder);
+      }
+      if (this.locker === "posts" || this.locker === "study") {
+        for (const post of this.archive) {
+          if (post.deleted || !post.folder || post.category === 4) continue;
+          if ((this.locker === "study") === (post.category === 8)) groups.add(post.folder);
+        }
+      }
+      return [...groups].sort((a, b) => a.localeCompare(b, "zh-CN"));
     },
     isUpload() {
       return ["album", "music", "study"].includes(this.locker);
@@ -96,7 +96,7 @@ const mediaDesk = {
               "upload/" +
                 this.locker +
                 "?folder=" +
-                encodeURIComponent(this.uploadGroup || this.ownerGroup),
+                encodeURIComponent(this.uploadGroup),
             );
             done++;
           } catch (e) {

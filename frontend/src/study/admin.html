@@ -44,7 +44,7 @@
      <!--RULES-->
      <div v-if="!desk&&(isUpload||['posts','links','work'].includes(locker))" class="bar searchBar">
       <input placeholder="搜索标题或内容" v-model="ownerSearch">
-      <select v-model="ownerGroup"><option value="">全部分组</option><option v-for="g in groupChoices">{{g}}</option></select>
+      <field-choice label="筛选分组" v-model="ownerGroup" :choices="[['','全部分组'], ...groupChoices]" @change="uploadGroup=$event"></field-choice>
       <template v-if="['posts','study'].includes(locker)">
        <button v-if="locker==='posts'" @click="editPost();edit.category=2;edit.access='owner'">记生活</button>
        <button class="primary" @click="editPost()">{{locker==='study'?'写学习笔记':'写文章'}}</button>

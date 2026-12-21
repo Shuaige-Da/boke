@@ -201,6 +201,27 @@ def test_resource_and_restore(client):
     assert c.get(url + "?private=1").status_code == 404
 
 
+def test_resource_inline_access(client):
+    c = client
+    login(c)
+    resource = dict(kind="work", title="书签", url="https://example.org", folder="工具")
+    n = c.post("/api/admin/resources", json=resource).json()["id"]
+    path = f"/api/admin/resources/{n}"
+    access = path + "/access"
+    assert c.patch(access, json={"access": "public", "title": "覆盖"}).status_code == 422
+    assert c.patch(access, json={"access": "off"}).status_code == 422
+    assert c.patch(access, json={"access": "inherit"}).status_code == 422
+    for level in ("public", "owner"):
+        assert c.patch(access, json={"access": level}).json() == {"access": level}
+        current = c.get("/api/admin/resources").json()[0]
+        assert all(current[k] == v for k, v in resource.items())
+        assert bool(c.get("/api/site").json()["resources"]) == (level != "owner")
+    c.put(path + "/trash?deleted=true")
+    assert c.patch(access, json={"access": "public"}).status_code == 404
+    c.post("/api/auth/logout")
+    assert c.patch(access, json={"access": "public"}).status_code == 401
+
+
 def test_private_learning(client):
     c = client
     login(c)
@@ -208,6 +229,9 @@ def test_private_learning(client):
         "/api/admin/upload/study", files={"file": ("course.md", "## 小节", "text/markdown")}
     ).json()
     n = data["id"]
+    assert c.patch(
+        f"/api/admin/resources/{n}/access", json={"access": "public"}
+    ).status_code == 404
     url = f"/api/admin/study/{n}/read"
     assert "<h2>小节" in c.get(url).json()["html"]
     assert c.get(f"/api/files/{n}").status_code == 404
@@ -259,6 +283,8 @@ def test_quick_access(client):
         return c.patch(url, json=dict(access=access, version=version))
 
     draft = create()
+    assert c.get(base).json()[0]["access"] == "public"
+    assert change(draft, "inherit").status_code == 422
     assert change(draft, "public").is_success
     assert not c.get(base).json()[0]["published"]
     url = create(published=True)
@@ -375,3 +401,21 @@ def test_production_requires_owner(tmp_path, monkeypatch):
     with pytest.raises(RuntimeError, match="初始化"):
         with TestClient(create_app(tmp_path / "empty.db"), base_url="https://rainwave.top"):
             pass
+
+
+def test_legacy_access_still_respects_parent(client):
+    import sqlite3
+
+    login(client)
+    with sqlite3.connect(client.app.state.database) as db:
+        item = db.execute(
+            "INSERT INTO posts(title,body,category,day,published,access) "
+            "VALUES ('旧内容','正文',1,'12.21',1,'inherit')"
+        ).lastrowid
+    assert client.get("/api/admin/posts").json()[0]["access"] == "public"
+    for level in ("owner", "public"):
+        assert client.patch("/api/admin/site/rule", json={
+            "scope": "features", "key": "tech", "value": level
+        }).is_success
+        posts = client.get("/api/posts").json()
+        assert any(p["id"] == item for p in posts) == (level == "public")

@@ -5,7 +5,7 @@ const newArticle = (category = 1) => ({
   published: false,
   version: 1,
   folder: "",
-  access: category === 1 ? "inherit" : "owner",
+  access: category === 1 ? "public" : "owner",
   summary: "",
   tags: "",
   slug: "",
@@ -93,7 +93,26 @@ const ownerState = () => ({
   editKey: "",
 });
 const study = {
-  mixins: [writingDesk, mediaDesk, splitWriting],
+  mixins: [writingDesk, mediaDesk, splitWriting, permissionDesk],
+  components: {
+    AccessChoice,
+    GroupField: {
+      components: { FieldChoice },
+      template: "#group-field",
+      props: ["modelValue", "placeholder", "choices", "label"],
+      emits: ["update:modelValue"],
+      computed: {
+        text: {
+          get() {
+            return this.modelValue;
+          },
+          set(value) {
+            this.$emit("update:modelValue", value);
+          },
+        },
+      },
+    },
+  },
   data: () => ({
     ...ownerState(),
     signed: false,
@@ -136,6 +155,9 @@ const study = {
     },
   },
   computed: {
+    visibleResourceIds() {
+      return new Set(this.site.resources.map((x) => x.id));
+    },
     deskRules() {
       return ruleSets[this.locker] || [];
     },
@@ -161,7 +183,6 @@ const study = {
       return this.reviewRows.filter((x) => !x.entry.approved).length;
     },
     grouping() {
-      const types = { 1: "tech", 2: "life", 6: "work", 7: "album", 9: "articles" };
       return [
         ...new Set(
           [...this.inventory, ...this.archive]
@@ -169,7 +190,7 @@ const study = {
               (x) =>
                 !x.deleted && x.folder && x.kind !== "study" && x.category !== 8 && x.category !== 4,
             )
-            .map((x) => (x.kind || types[x.category]) + ":" + x.folder)
+            .map((x) => (x.kind || postSection[x.category]) + ":" + x.folder)
             .concat(Object.keys(this.prefs?.groups || {})),
         ),
       ].sort();
@@ -262,6 +283,10 @@ const study = {
         ),
       );
       if (this.stage !== "admin" || !this.signed) return;
+      // 兼容尚未重启的本地服务，旧值在下次保存时统一写为公开。
+      for (const row of [...posts, ...inventory]) {
+        if (row.access === "inherit") row.access = "public";
+      }
       Object.assign(this, {
         archive: posts,
         ownerMail: letters,
@@ -339,10 +364,32 @@ const study = {
         this.studyAlert = "设置已生效，可打开游客预览查看";
       });
     },
-    saveRule(scope, key, event) {
-      const el = event.target,
-        value = el.value;
-      el.value = this.prefs[scope][key] || "public";
+    accessStatus(item) {
+      if (!item.kind && !item.published) return "草稿";
+      if (item.access === "owner") return "仅房主";
+      if (item.kind === "music" && !item.active) return "未入歌单";
+      const visible = item.kind
+        ? this.visibleResourceIds.has(item.id)
+        : this.items.some((post) => post[4] === item.id);
+      return visible ? "游客可见" : "上级限制";
+    },
+    quickAccess(item, access) {
+      if (this.itemLock(item) || access === item.access) return;
+      this.runTask(async () => {
+        const path = item.kind ? "/admin/resources/" : "/admin/posts/";
+        const change = item.kind ? { access } : { access, version: item.version };
+        Object.assign(item, await api(path + item.id + "/access", "PATCH", change));
+        await refreshSite();
+        const status = this.accessStatus(item);
+        const hints = {
+          草稿: "已更新权限，草稿仍未发布",
+          上级限制: "已保存，栏目或分组尚未开放",
+          未入歌单: "已保存，加入播放列表后才会播放",
+        };
+        this.studyAlert = hints[status] || "已保存 · " + status;
+      });
+    },
+    saveRule(scope, key, value) {
       this.runTask(async () => {
         const result = await api("/admin/site/rule", "PATCH", { scope, key, value });
         this.prefs.features = result.features;
@@ -361,17 +408,29 @@ const study = {
         await this.chooseSeason(seasonCodes.indexOf(site.theme), false);
       this.volume = site.volume;
     },
+    reviewStatus(x) {
+      return !x.approved ? "pending" : x.hidden ? "hide" : "show";
+    },
     moderateEntry(kind, x, operation) {
       if (operation === "delete" && !confirm("永久删除这条内容？")) return;
       this.runTask(async () => {
         const url = "/admin/" + kind + "/" + x.id;
-        if (operation === "delete") await api(url, "DELETE");
-        else if (kind === "mail")
-          await api(url, "PATCH", { reply: x.reply, approved: true, hidden: operation === "hide" });
-        else await api(url + "?hidden=" + (operation === "hide"), "PUT");
-        await this.loadStudy();
+        if (operation === "delete") {
+          await api(url, "DELETE");
+          const list = kind === "mail" ? this.ownerMail : this.reviewNotes;
+          const index = list.findIndex((entry) => entry.id === x.id);
+          if (index >= 0) list.splice(index, 1);
+        } else if (kind === "mail") {
+          // 只保存回信时保留原审核状态，避免误公开待审核的来信。
+          const data = { reply: x.reply };
+          if (operation !== "reply") Object.assign(data, { approved: true, hidden: operation === "hide" });
+          Object.assign(x, await api(url, "PATCH", data));
+        } else {
+          const result = await api(url + "?hidden=" + (operation === "hide"), "PUT");
+          Object.assign(x, result, { approved: true });
+        }
         this.letters = [];
-        this.studyAlert = "已更新审核状态";
+        this.studyAlert = operation === "reply" ? "回信已保存" : operation === "delete" ? "已删除" : "已更新审核状态";
       });
     },
     backupAction(file) {

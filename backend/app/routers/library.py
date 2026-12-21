@@ -5,17 +5,17 @@ from pathlib import Path
 from typing import Literal
 from fastapi import APIRouter, Request, HTTPException, UploadFile
 from fastapi.responses import FileResponse
-from pydantic import BaseModel, Field, HttpUrl, TypeAdapter
+from pydantic import BaseModel, ConfigDict, Field, HttpUrl, TypeAdapter
 from PIL import Image, ImageOps
 from markdown_it import MarkdownIt
 from markdownify import markdownify
 from ..database import DB
 from ..inference import ready
-from ..policy import config, enabled, allowed, DEFAULTS, require
+from ..policy import access_record, config, enabled, allowed, DEFAULTS, require
 from .auth import Admin, signed_in
 
 router = APIRouter(prefix="/api", tags=["资源库与权限"])
-Access = Literal["owner", "public", "inherit"]
+Access = Literal["owner", "public"]
 
 
 class Site(BaseModel):
@@ -114,7 +114,7 @@ def save_settings(site: Site, db: DB, admin: Admin):
 
 
 def unpack(row):
-    data = dict(row)
+    data = access_record(row)
     data.update(json.loads(data.pop("metadata")))
     data.pop("file")
     return data
@@ -202,6 +202,25 @@ def add(item: Item, db: DB, admin: Admin):
 @router.put("/admin/resources/{id}")
 def change(id: int, item: Item, db: DB, admin: Admin):
     return store(db, item, id=id)
+
+
+class ResourceAccess(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    access: Access
+
+
+@router.patch("/admin/resources/{id}/access", summary="在资源列表修改单项权限")
+def change_access(id: int, change: ResourceAccess, db: DB, admin: Admin):
+    # 只改权限，避免列表中的旧数据覆盖其他窗口刚编辑的标题、分组或播放设置。
+    # 用白名单保护学习资料和回收站，公开时仍由 public() 校验栏目、分组与播放列表。
+    row = db.execute(
+        "UPDATE resources SET access=? WHERE id=? AND deleted=0 "
+        "AND kind IN ('album','music','links','work') RETURNING access",
+        (change.access, id),
+    ).fetchone()
+    if row is None:
+        raise HTTPException(404, "该资源不存在或不允许调整权限")
+    return dict(row)
 
 
 @router.put("/admin/resources/{id}/trash")

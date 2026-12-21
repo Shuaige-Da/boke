@@ -122,7 +122,7 @@
   color: #b5e4bd;
 }
 .owner input:not([type="checkbox"], [type="range"]),
-.owner select,
+.owner .fieldButton,
 .owner textarea {
   background: #1e100d6e;
   border: 1px solid #ffeac534;
@@ -132,13 +132,7 @@
   color: #fff4dd;
   max-width: 100%;
 }
-.owner option,
-.filters option,
-.photoSelect option {
-  background: #38251e;
-  color: #fff6e0;
-}
-.owner :is(input, select, textarea):focus {
+.owner :is(input, .fieldButton, textarea):focus {
   outline: 1px solid #ebbd7c;
 }
 .owner textarea {
@@ -161,7 +155,7 @@
   flex-wrap: wrap;
 }
 .bar > input,
-.bar > select {
+.bar > .fieldButton {
   flex: 1 1 120px;
 }
 .owner .uploadBar {
@@ -190,6 +184,9 @@
   border-bottom: 1px solid #ffe4d125;
   padding: 10px 0;
   overflow-wrap: anywhere;
+}
+.prefGrid .fieldButton {
+  width: 112px;
 }
 .prefGrid input {
   max-width: 65% !important;
