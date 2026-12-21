@@ -1,0 +1,842 @@
+/* 书房与首页共用像素边框和图标，左右工具栏独立于中间的工作区。 */
+#admin:has(.owner) .adminTop {
+  padding: 0 var(--edge);
+  height: 76px;
+}
+.ownerTitle {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  font:
+    600 20px/1.5 SimSun,
+    serif;
+  letter-spacing: 0.3em;
+  color: #fff2cc;
+}
+.ownerActions {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  font-size: 14px;
+}
+.ownerActions button:hover {
+  color: #ffdf9c;
+}
+.ownerMain {
+  position: absolute;
+  inset: clamp(80px, 11vh, 126px) max(128px, calc((100vw - 1000px) / 2)) 6vh;
+  --glass: #2b1915e3;
+  backdrop-filter: blur(24px);
+  animation: reveal 0.28s ease-out;
+}
+.owner.composing .ownerMain {
+  inset: 76px max(105px, calc((100vw - 1480px) / 2)) 3vh;
+}
+.ownerHead i,
+.ownerMenu i,
+.ownerTools i {
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.ownerHead .ico,
+.ownerMenu .ico,
+.ownerTools .ico {
+  width: 22px;
+  height: 22px;
+  filter: drop-shadow(0 2px #30171399);
+}
+.ownerHead .panelClose {
+  font: 24px/1 sans-serif;
+  padding: 3px 7px;
+  background: none;
+}
+.ownerHead .panelClose:hover {
+  background: #ffffff17;
+}
+.ownerMenu,
+.ownerTools {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  max-height: calc(100dvh - 146px);
+}
+.ownerMenu {
+  left: var(--edge);
+  overflow-y: auto;
+  overflow-x: hidden;
+  gap: 4px;
+  --glass: #311e18c9;
+  backdrop-filter: blur(22px);
+  padding: 9px 7px;
+}
+.owner .ownerMenu button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  text-align: left;
+  overflow: hidden;
+  flex: none;
+  width: 46px;
+  height: clamp(38px, 6vh, 54px);
+  padding: 0;
+  transition:
+    width 0.23s,
+    background 0.2s;
+  background: transparent;
+}
+.ownerMenu i {
+  width: 46px;
+  height: 100%;
+}
+.ownerMenu b {
+  position: absolute;
+  top: 2px;
+  left: 30px;
+  font-size: 10px;
+  background: #9b4424;
+  border: 1px solid #ffc877;
+  line-height: 15px;
+  min-width: 16px;
+  color: #fff;
+  text-align: center;
+  border-radius: 10px;
+}
+.owner .ownerMenu button:hover,
+.owner .ownerMenu .current {
+  background: #ffcc8130;
+  color: #ffdf9b;
+}
+.ownerTools {
+  right: var(--edge);
+  gap: clamp(6px, 1.55vh, 16px);
+}
+.owner .ownerTools .circle {
+  position: relative;
+  padding: 0;
+  height: clamp(36px, 6vh, 48px);
+  width: clamp(36px, 6vh, 48px);
+  background: #341e18b8;
+  border: 1px solid #ffe6b467;
+  border-radius: 50%;
+  backdrop-filter: blur(15px);
+  box-shadow: 0 3px 8px #1d070633;
+  flex: none;
+}
+.owner .ownerTools .circle:hover,
+.owner .ownerTools .current {
+  background: #774628da;
+  border-color: #ffdc94;
+}
+.ownerTools span {
+  position: absolute;
+  right: calc(100% + 9px);
+  background: #291712f2;
+  box-shadow: 0 2px 8px #170b0738;
+  border: 1px solid #fff5df30;
+  border-radius: 6px;
+  color: #ffebc9;
+  white-space: nowrap;
+  font-size: 13px;
+  padding: 5px 10px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.18s;
+}
+.ownerTools :is(button, a):is(:hover, :focus-visible) span {
+  opacity: 1;
+}
+@media (hover: hover) and (min-width: 801px) {
+  .ownerMenu:hover button,
+  .ownerMenu:focus-within:has(:focus-visible) button {
+    width: 134px;
+  }
+}
+.sectionRules {
+  padding: 12px 16px 14px;
+  border: 1px solid #ffd38c2b;
+  background: #f5bd7710;
+  border-radius: 8px;
+  margin-bottom: 16px;
+}
+.ruleHeading,
+.ruleGrid {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.ruleHeading {
+  margin-bottom: 10px;
+}
+.ruleHeading b {
+  font-size: 14px;
+  color: #ffdda6;
+}
+.ruleHeading button {
+  margin-left: auto;
+  padding: 3px 10px;
+}
+.ruleGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+  gap: 6px 24px;
+}
+.ruleGrid label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.owner .ruleGrid select {
+  flex: none;
+  padding: 3px 8px;
+  font-size: 13px;
+  border-color: #ffe2c125;
+  cursor: pointer;
+  color: #eac9a5;
+}
+.owner .ruleGrid .allowed {
+  color: #bae3c4;
+}
+.groupRules {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid #ffd89124;
+}
+.accessChoice {
+  position: relative;
+  display: inline-flex;
+  cursor: pointer;
+}
+.accessChoice span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  padding: 4px 10px;
+  border-radius: 20px;
+  border: 1px solid #eec29066;
+  background: #ffd59212;
+  color: #edd2ac;
+}
+.accessChoice i {
+  width: 7px;
+  height: 7px;
+  border: solid currentColor;
+  border-width: 0 1px 1px 0;
+  transform: translateY(-2px) rotate(45deg);
+}
+.accessChoice span.live {
+  background: #8ec1991f;
+  color: #c0edd1;
+  border-color: #98d6bd60;
+}
+.accessChoice:hover span,
+.accessChoice:focus-within span {
+  border-color: #ffe299;
+}
+.owner .accessChoice select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.owner .reviewTabs label {
+  margin-left: auto;
+}
+.owner .entryName:hover {
+  background: transparent;
+  color: #ffdc98;
+}
+.owner .ownerHead {
+  padding-block: 12px;
+}
+.owner .ownerFoot {
+  padding-block: 10px;
+}
+.owner .ownerBody {
+  padding-block: 14px;
+}
+.manuscript .entryTitle {
+  background: transparent !important;
+  border: 0 !important;
+  border-bottom: 1px solid #ffeac534 !important;
+  border-radius: 0 !important;
+  padding: 5px 0 9px !important;
+}
+.manuscript > .bar {
+  margin: 8px 0;
+}
+.manuscript details {
+  margin-bottom: 5px;
+}
+.manuscript summary {
+  padding: 3px 0;
+}
+.manuscript .bar > small:first-child {
+  margin-right: auto;
+}
+.splitWriting {
+  display: grid;
+  grid-template-columns: minmax(0, calc(var(--division) - 8px)) 16px minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  height: clamp(276px, calc(86dvh - 318px), 1100px);
+  margin: 10px 0;
+}
+.splitWriting.expanded {
+  grid-template-columns: minmax(0, 1fr);
+}
+.writingPane {
+  display: grid;
+  grid-template-rows: 40px minmax(0, 1fr);
+  overflow: hidden;
+  border-radius: 8px;
+  background: #201412a8;
+  border: 1px solid #ffdfab42;
+}
+.writingPane:focus-within {
+  border-color: #e3b576a8;
+}
+.paneHead {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 0 8px 0 16px;
+  color: #ffe0ad;
+  border-bottom: 1px solid #ffddaa2b;
+  background: #ffddaa0c;
+}
+.paneHead small {
+  opacity: 0.7;
+  font-size: 11px;
+}
+.owner .paneZoom {
+  display: grid;
+  place-items: center;
+  margin-left: auto;
+  padding: 6px;
+  background: none;
+}
+.paneZoom .ico {
+  height: 17px;
+  width: 17px;
+}
+.owner .paneZoom:hover {
+  background: #ffd79329;
+}
+.owner .writingPane textarea {
+  outline: 0;
+  border: none;
+  resize: none;
+  margin: 0;
+  display: block;
+  padding: 16px;
+  font:
+    15px/1.85 Consolas,
+    "Microsoft Yahei UI",
+    monospace;
+  background: none;
+}
+.writingPane .ownerPreview {
+  padding: 16px 20px;
+  min-height: 0;
+  border-radius: 0;
+  overflow: auto;
+  scrollbar-color: #9c754988 transparent;
+  line-height: 1.86;
+  font-size: 15px;
+  overscroll-behavior: contain;
+}
+.ownerPreview h1 {
+  margin: 0 0 12px;
+  font-size: 1.45em;
+}
+.ownerPreview h2 {
+  margin: 16px 0 10px;
+  font-size: 1.23em;
+}
+.ownerPreview p {
+  margin: 6px 0 12px;
+}
+.ownerPreview figure {
+  margin: 12px 0;
+}
+.ownerPreview .previewEmpty {
+  color: #937957;
+}
+.ownerPreview button {
+  color: #884a1d;
+}
+.paneDivider {
+  position: relative;
+  cursor: col-resize;
+  touch-action: none;
+  user-select: none;
+  display: grid;
+  place-items: center;
+}
+.paneDivider:before,
+.paneDivider:after {
+  content: "";
+  position: absolute;
+  background: #ffe9b437;
+  width: 1px;
+  height: 100%;
+}
+.paneDivider:after {
+  width: 4px;
+  height: 38px;
+  border-radius: 6px;
+  background: #c79c6f;
+}
+.paneDivider:hover:after,
+.paneDivider:focus-visible:after,
+.paneDivider:active:after {
+  background: #ffe3a9;
+}
+.splitWriting.stacked {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, calc(var(--division) - 10px)) 20px minmax(0, 1fr);
+  height: max(400px, calc(100dvh - 468px));
+}
+.splitWriting.stacked.expanded {
+  grid-template-rows: minmax(0, 1fr);
+}
+.stacked .paneDivider {
+  cursor: row-resize;
+}
+.stacked .paneDivider:before {
+  width: 100%;
+  height: 1px;
+}
+.stacked .paneDivider:after {
+  width: 42px;
+  height: 4px;
+}
+@media (max-width: 1050px) and (min-width: 801px) {
+  .ownerMain,
+  .owner.composing .ownerMain {
+    left: 94px;
+    right: 94px;
+  }
+}
+@media (max-width: 800px) {
+  #admin:has(.owner) .adminTop {
+    height: 56px;
+    padding: 0 14px;
+  }
+  .ownerTitle {
+    display: none;
+  }
+  .ownerActions {
+    gap: 10px;
+    font-size: 12px;
+  }
+  .ownerActions .return {
+    padding: 6px 10px;
+  }
+  .owner {
+    font-size: 13px;
+  }
+  .ownerMain,
+  .owner.composing .ownerMain {
+    inset: 108px 9px calc(76px + env(safe-area-inset-bottom));
+  }
+  .ownerMenu,
+  .ownerTools {
+    flex-direction: row;
+    transform: translateX(-50%);
+    align-items: center;
+    justify-content: center;
+    left: 50%;
+    right: auto;
+    width: max-content;
+    max-height: none;
+  }
+  .ownerMenu {
+    top: auto;
+    bottom: calc(8px + env(safe-area-inset-bottom));
+    padding: 4px 6px;
+    gap: 1px;
+  }
+  .ownerTools span {
+    display: none;
+  }
+  .owner .ownerMenu button {
+    width: clamp(36px, 12vw, 49px);
+    height: 42px;
+    justify-content: center;
+  }
+  .ownerMenu button span {
+    display: none;
+  }
+  .owner .ownerBody,
+  .owner .ownerHead,
+  .owner .ownerFoot {
+    padding: 9px 11px;
+  }
+  .owner .ownerHead strong {
+    font-size: 16px;
+  }
+  .owner .sectionRules {
+    padding: 8px 10px;
+    margin-bottom: 10px;
+  }
+  .owner .ruleGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px 16px;
+  }
+  .owner .ruleGrid label {
+    justify-content: start;
+    gap: 7px;
+    overflow-wrap: anywhere;
+  }
+  .owner .ruleGrid label:not(:only-child) {
+    display: grid;
+    grid-template-columns: minmax(0, 6em) 68px;
+  }
+  .owner .ruleGrid label,
+  .owner .ruleGrid select {
+    font-size: 12px;
+  }
+  .owner .ruleGrid select {
+    padding: 3px 2px;
+    width: 68px;
+  }
+  .ruleHeading {
+    margin-bottom: 6px;
+    gap: 6px;
+  }
+  .ruleHeading b {
+    font-size: 13px;
+  }
+
+  .owner .reviewTabs label {
+    margin-left: 0;
+  }
+  .owner .writingPane textarea,
+  .owner .writingPane .ownerPreview {
+    padding: 11px;
+    font-size: 14px;
+  }
+  .writingPane {
+    grid-template-rows: 33px minmax(0, 1fr);
+  }
+  .owner .paneZoom {
+    padding: 5px;
+  }
+}
+@media (max-width: 355px) {
+  .owner .ruleGrid {
+    grid-template-columns: 1fr;
+  }
+  .ownerActions {
+    gap: 4px;
+  }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .owner .ownerMenu,
+  .owner .ownerTools {
+    top: 50%;
+    bottom: auto;
+    transform: translateY(-50%);
+    width: 48px;
+    flex-direction: column;
+    gap: 2px;
+    left: 6px;
+    max-height: 88vh;
+  }
+  .owner .ownerTools {
+    left: auto;
+    right: 6px;
+  }
+  .owner .ownerTools .circle,
+  .owner .ownerMenu button {
+    height: clamp(28px, 10vh, 40px);
+    width: 38px;
+    justify-content: center;
+  }
+  .ownerMenu button span {
+    display: none;
+  }
+  .ownerMain,
+  .owner.composing .ownerMain {
+    inset: 54px 62px 8px;
+  }
+  #admin:has(.owner) .adminTop {
+    height: 48px;
+    padding: 0 64px;
+  }
+}
+
+@media (max-width: 800px) and (orientation: portrait) {
+  .ownerMenu {
+    bottom: calc(6px + env(safe-area-inset-bottom));
+  }
+  .owner .ownerMenu button {
+    height: 48px;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .ownerMenu i {
+    height: 21px;
+  }
+  .ownerMenu .ico {
+    width: 19px;
+    height: 19px;
+  }
+  .ownerMenu button span {
+    display: block;
+    max-width: 100%;
+    font-size: 10px;
+    line-height: 1.4;
+    letter-spacing: 0;
+  }
+  .ownerTools .ico {
+    height: 18px;
+    width: 18px;
+  }
+  .owner .ownerTools span, .owner .ownerTools :is(button, a):is(:hover,:focus-visible) span {
+    display: block;
+    opacity: 1;
+    top: 100%;
+    right: 50%;
+    transform: translateX(50%);
+    font-size: 10px;
+    background: none;
+    padding: 1px 0;
+    border: 0;
+    box-shadow: none;
+    text-shadow:
+      0 1px 3px #1a0907,
+      0 1px 5px black;
+    color: white;
+  }
+  .owner .ownerBody {
+    padding: 8px 10px;
+  }
+  .owner .ownerFoot {
+    padding: 6px 11px;
+  }
+  .owner .manuscript .entryTitle {
+    font-size: 16px !important;
+    padding: 2px 0 6px !important;
+  }
+  .manuscript .bar {
+    margin: 5px 0;
+  }
+  .owner .manuscript .bar :is(input, select) {
+    padding: 5px 8px;
+  }
+  .splitWriting.stacked {
+    height: max(260px, calc(100dvh - 490px));
+    margin: 6px 0;
+  }
+
+  .previewEmpty {
+    font-size: 12px;
+  }
+}
+@media (max-width: 355px) and (orientation: portrait) {
+  .owner .ownerMenu button span {
+    font-size: 9px;
+  }
+}
+
+.deskWire {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: visible;
+  fill: none;
+  stroke: #ffe39a;
+  stroke-width: 2;
+  z-index: 2;
+}
+.deskWire g {
+  filter: drop-shadow(0 0 3px #ffd473aa);
+}
+.wireShade {
+  stroke: #2e170d88;
+  stroke-width: 4;
+}
+.wireTrace {
+  stroke-dasharray: 1;
+  animation: extend 0.29s ease-out;
+}
+.wireGlint {
+  stroke: #fffef6;
+  stroke-width: 3;
+  stroke-dasharray: 10 180;
+  animation: trace 2.4s linear infinite;
+}
+#home .previewToggle {
+  position: fixed;
+  right: var(--edge);
+  top: calc(50% - 3 * clamp(36px, 6vh, 48px) - 2.5 * clamp(6px, 1.55vh, 16px));
+  width: clamp(36px, 6vh, 48px);
+  height: clamp(36px, 6vh, 48px);
+  background: #623921cc;
+  z-index: 4;
+}
+#home .previewToggle:hover {
+  background: #884922;
+}
+@media (min-width: 801px) {
+  #home:has(.previewToggle) #tools {
+    top: calc(50% + 0.5 * (clamp(36px, 6vh, 48px) + clamp(6px, 1.55vh, 16px)));
+    gap: clamp(6px, 1.55vh, 16px);
+  }
+  #home:has(.previewToggle) #tools .circle {
+    width: clamp(36px, 6vh, 48px);
+    height: clamp(36px, 6vh, 48px);
+  }
+  .owner .ruleGrid {
+    grid-template-columns: repeat(auto-fit, minmax(205px, 1fr));
+    gap: 9px 30px;
+  }
+  .owner .ruleGrid label {
+    display: grid;
+    grid-template-columns: max-content max-content;
+    align-items: center;
+    justify-content: start;
+    gap: 13px;
+  }
+  .owner .ruleGrid select {
+    width: 84px;
+  }
+  .owner .ruleGrid label:not(:only-child) {
+    grid-template-columns: 6em max-content;
+    gap: 10px;
+  }
+  .owner .groupRules label:not(:only-child) {
+    grid-template-columns: minmax(0, max-content) max-content;
+  }
+  .owner.composing .ownerMain {
+    left: max(112px, calc((100vw - 1480px) / 2));
+    right: max(112px, calc((100vw - 1480px) / 2));
+  }
+  .owner.composing .ownerMenu:hover button,
+  .owner.composing .ownerMenu:focus-within button {
+    width: 46px;
+  }
+}
+@media (min-width: 801px) and (max-width: 1360px) {
+  .owner:not(.composing) .ownerMenu:hover button,
+  .owner:not(.composing) .ownerMenu:focus-within button {
+    width: 46px;
+  }
+}
+@media (min-width: 1700px) {
+  .owner.composing .ownerMain {
+    left: max(135px, calc((100vw - 1480px) / 2));
+    right: max(135px, calc((100vw - 1480px) / 2));
+  }
+}
+
+.owner .ownerMain.maximized {
+  display: block;
+}
+.maximized .ownerHead,
+.maximized .ownerFoot,
+.maximized .manuscript > :not(.splitWriting) {
+  display: none;
+}
+.owner .maximized .ownerBody,
+.maximized fieldset,
+.maximized .manuscript,
+.maximized .splitWriting.expanded {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  min-height: 0;
+}
+.maximized .writingPane {
+  border-radius: 0;
+  grid-template-rows: 46px minmax(0, 1fr);
+}
+.maximized .writingPane .ownerPreview,
+.owner .maximized .writingPane textarea {
+  padding: clamp(22px, 3vh, 44px) clamp(30px, 5vw, 98px);
+  font-size: 17px;
+  line-height: 1.95;
+}
+.maximized .ownerPreview img {
+  max-height: none;
+}
+.maximized .paneHead {
+  padding: 0 16px 0 24px;
+}
+
+@media (max-width: 800px) {
+  .owner .maximized .writingPane :is(.ownerPreview, textarea) {
+    font-size: 16px;
+    padding: 12px 14px;
+    line-height: 1.8;
+  }
+  .owner .maximized .writingPane {
+    grid-template-rows: 42px minmax(0, 1fr);
+  }
+  .owner .paneZoom {
+    width: 40px;
+    height: 100%;
+  }
+}
+@media (max-width: 800px) and (min-height: 501px), (max-width: 800px) and (orientation: portrait) {
+  .owner .ownerTools, #home .previewToggle {
+    --tool-size: 38px;
+    --tool-gap: clamp(9px, 4vw, 22px);
+    --tool-top: 60px;
+    top: var(--tool-top);
+    gap: var(--tool-gap);
+  }
+  .owner .ownerTools .circle, #home .previewToggle {
+    width: var(--tool-size);
+    height: var(--tool-size);
+  }
+  #home .previewToggle {
+    left: calc(50% - 3 * var(--tool-size) - 2.5 * var(--tool-gap));
+    right: auto;
+    z-index: 12;
+  }
+  @media (orientation: portrait) {
+    .owner .ownerTools, #home .previewToggle {
+      --tool-size: 33px;
+      --tool-gap: clamp(8px, 3vw, 18px);
+      --tool-top: 54px;
+    }
+  }
+}
+@media (max-width: 360px) {
+  .owner .ruleGrid {
+    gap: 6px 12px;
+  }
+  .owner .ruleGrid label:not(:only-child) {
+    grid-template-columns: minmax(0, 1fr) 62px;
+    gap: 4px;
+  }
+  .owner .ruleGrid select {
+    width: 62px;
+  }
+}
+
+@media (max-height: 500px) and (orientation: landscape) {
+  #home .previewToggle {
+    right: 11px;
+    top: calc(50% - 3 * clamp(28px, 10vh, 40px) - 5px);
+    width: 38px;
+    height: clamp(28px, 10vh, 40px);
+  }
+}

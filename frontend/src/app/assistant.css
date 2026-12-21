@@ -1,0 +1,246 @@
+#sheet.chatPanel {
+  height: min(71dvh, 750px);
+  width: min(680px, 64vw);
+  padding: 24px 30px 18px;
+  --glass: #102738db;
+}
+.lakeChat {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+  flex: 1;
+}
+.talkFeed {
+  min-height: 0;
+  flex: 1;
+  overflow: auto;
+  padding: 16px 5px 8px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  scrollbar-width: thin;
+  overscroll-behavior: contain;
+  user-select: text;
+}
+.chatWelcome {
+  text-align: center;
+  margin: auto 0;
+  color: #fff3d6;
+}
+.chatWelcome .ico {
+  width: 50px;
+  filter: drop-shadow(0 5px 0 #13243588);
+  margin: 6px;
+}
+.chatWelcome h3 {
+  font:
+    600 22px/1.7 "Noto Serif SC",
+    SimSun,
+    serif;
+  letter-spacing: 2px;
+}
+.chatWelcome p {
+  font-size: 14px;
+  color: #d8e8e9;
+  margin: 5px 0 20px;
+}
+.suggestions,
+.references {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.suggestions {
+  justify-content: center;
+}
+.suggestions button,
+.references button {
+  background: #ffffff0d;
+  border: 1px solid #fdf2c444;
+  padding: 6px 12px;
+  border-radius: 16px;
+  color: #fff1c3;
+  font-size: 13px;
+}
+.suggestions button:hover,
+.references button:hover {
+  background: #fff0ba25;
+}
+.bubble {
+  max-width: 90%;
+  align-self: flex-start;
+  overflow-wrap: anywhere;
+  flex-shrink: 0;
+}
+.bubble small {
+  color: #ffdf9c;
+  font-size: 12px;
+}
+.bubble p {
+  padding: 10px 14px;
+  margin: 4px 0 0;
+  background: #ffffff10;
+  border-radius: 2px 12px 12px;
+  white-space: pre-wrap;
+  line-height: 1.85;
+  font-size: 14px;
+}
+.bubble.mine {
+  align-self: flex-end;
+}
+.bubble.mine small {
+  display: block;
+  text-align: right;
+  color: #f2eadd;
+}
+.bubble.mine p {
+  background: #ffd69625;
+  border-radius: 12px 2px 12px 12px;
+}
+.references {
+  margin-top: 9px;
+}
+.composer {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  border-radius: 10px;
+  background: #101d2980;
+  border: 1px solid #ffefce45;
+  padding: 10px;
+}
+.composer:focus-within {
+  border-color: #ffdc8d;
+}
+.composer textarea,
+.owner .composer textarea {
+  min-width: 0;
+  flex: 1;
+  color: #fff6e7;
+  background: none;
+  padding: 3px 6px;
+  outline: none;
+  resize: none;
+  border: none;
+  font:
+    14px/1.65 "Microsoft Yahei",
+    sans-serif;
+  user-select: text;
+}
+.composer textarea::placeholder {
+  color: #ffe9cd94;
+}
+.composer button {
+  color: #422913;
+  font-size: 14px;
+  background: #ffdb99;
+  padding: 7px 16px;
+  border-radius: 6px;
+}
+.composer button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.talkFoot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+  color: #ece2c9;
+}
+.talkFoot small {
+  font-size: 12px;
+}
+.talkFoot button:hover {
+  color: #ffdb94;
+}
+.chatWarning,
+.thinking {
+  font-size: 13px;
+  color: #ffe6ac;
+}
+.owner .talkFeed {
+  height: clamp(170px, calc(82dvh - 377px), 680px);
+  flex: none;
+}
+.owner .chatWelcome p {
+  color: #efd8bb;
+}
+.owner .composer {
+  background: #1e100d6e;
+}
+.owner .chatRow select {
+  flex: 1;
+}
+.owner .chatRow small {
+  color: #b9ddbb;
+}
+
+.bubble .replyMarkdown {
+  padding: 10px 14px;
+  margin-top: 4px;
+  background: #ffffff10;
+  border-radius: 2px 12px 12px;
+  line-height: 1.85;
+  font-size: 14px;
+}
+.replyMarkdown p {
+  margin: 0;
+  padding: 0;
+  background: none;
+  white-space: normal;
+}
+.replyMarkdown p + p {
+  margin-top: 8px;
+}
+.replyMarkdown pre {
+  background: #120f154d;
+}
+.replyMarkdown h1,
+.replyMarkdown h2,
+.replyMarkdown h3 {
+  font-size: 16px;
+  letter-spacing: 0;
+}
+.owner button.copyReply {
+  padding: 0 8px;
+  margin-left: 9px;
+  font-size: 12px;
+  background: none;
+  color: #f6dbb5;
+}
+.owner .talkFoot {
+  margin-top: 8px;
+}
+@media (max-width: 800px) {
+  #sheet.chatPanel {
+    width: calc(100vw - 24px);
+    height: min(70dvh, 680px);
+    padding: 14px;
+  }
+  .lakeChat, .owner .talkFeed {
+    gap: 8px;
+  }
+  .owner .talkFeed {
+    height: max(180px, calc(100dvh - 496px));
+  }
+  .owner .chatRow {
+    flex-wrap: wrap;
+  }
+  .owner .chatRow select {
+    min-width: 115px;
+    max-width: 100%;
+  }
+  .composer textarea, .owner .composer textarea {
+    font-size: 16px;
+  }
+  .talkFoot, .chatRow {
+    gap: 6px;
+  }
+  .replyMarkdown pre, .replyMarkdown table {
+    display: block;
+    overflow: auto;
+    max-width: 100%;
+  }
+}

@@ -1,0 +1,48 @@
+<div class="aboutLetter" v-if="corner==='about'">
+ <div class="portraitPanel">
+  <div class="portraitMat"><div class="loftPortrait" role="img" aria-label="山坡上的旅人与橘猫"></div><div class="signature">RainWave</div></div>
+
+ </div>
+ <div class="letter">
+  <div class="overline">关于我　/　阁楼来信</div>
+  <h2>你好，我是 RainWave。</h2>
+  <p>欢迎来到我的湖边小屋。靠窗的桌子留给写代码的日子，书架上放着还没写完的故事。</p>
+  <p>{{site.intro}}</p>
+  <p><a :href="'mailto:'+site.email">{{site.email}}</a>　<a v-if="site.github" :href="site.github" target="_blank" rel="noopener">GitHub ↗</a></p>
+  <div class="letterLinks"><button v-if="flags.life" @click="pick('life')">翻开手账 ↗</button><button v-if="flags.work" @click="pick('work')">看看项目 ↗</button></div>
+ </div>
+</div>
+<div class="diaryPanel" v-if="corner==='life'">
+ <div class="overline">生活记录　/　日常</div>
+ <h2>湖畔手账</h2>
+ <div class="diaryLine">
+  <button v-for="[index,tag,pic] in entries" :key="index" @click="read(items[index])">
+   <time>{{items[index][2].slice(3)}}<small>{{items[index][2].slice(0,2)}} 月</small></time>
+   <i></i><div class="entryCopy"><small>{{tag}}</small><h3>{{items[index][0]}}</h3><p>{{items[index][3].split('\n')[0]}}</p></div>
+   <div :class="['exposure','print'+pic]"></div>
+  </button>
+ </div>
+</div>
+<div class="workbench" v-if="corner==='work'">
+ <div class="overline">项目展示　/　交互实验</div><h2>窗边工作台</h2>
+ <div class="repoGrid">
+  <article v-for="pr in resources('work')"><small>{{pr.stack}}</small><h3>{{pr.title}}</h3><p>{{pr.description}}</p><a v-if="pr.url" :href="pr.url" target="_blank" rel="noopener">GitHub ↗</a>　<a v-if="pr.demo" :href="pr.demo" target="_blank" rel="noopener">查看演示 ↗</a></article>
+ </div>
+ <p v-if="!flags.examples&&!resources('work').length">项目正在整理中。</p>
+ <template v-if="flags.examples"><div class="demos"><button v-for="(pr,i) in demos" :aria-pressed="i===project" @click="project=i" :key="i">{{pr[0]}}</button></div>
+ <div class="lab">
+  <div>
+   <canvas v-if="project!==2" id="tinyWorld" width="344" height="192" :aria-label="demo[0]+'动态演示'"></canvas>
+   <div v-else class="bookModel"><div><div>窗前笔记</div><span></span><span></span><span></span></div><div><span></span><span></span><span></span><span></span></div></div>
+   <div class="dialRow" v-if="project!==2">
+    <label for="tune">{{project===0?'风力':'时间'}}</label>
+    <input id="tune" type="range" min="0" :max="project===0?100:1439" v-model.number="tuning[project]">
+    <output>{{demoLabel}}</output>
+   </div>
+  </div>
+  <div class="projectInfo"><small>{{demo[1]}}</small><h3>{{demo[0]}}</h3><p>{{demo[3]}}</p>
+   <button class="linkInk" v-if="projectPost" @click="read(projectPost)">{{project===2?'体验阅读':'阅读制作笔记'}} →</button>
+  </div>
+ </div>
+ </template>
+</div>

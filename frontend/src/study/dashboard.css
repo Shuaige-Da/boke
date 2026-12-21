@@ -1,0 +1,288 @@
+#admin:has(.owner) .adminTop {
+  padding: 15px 4vw;
+}
+.owner {
+  color: #fff2d8;
+  font-size: 14px;
+  line-height: 1.65;
+  letter-spacing: 0.3px;
+}
+.owner * {
+  scrollbar-width: thin;
+  scrollbar-color: #d9b38066 transparent;
+  min-width: 0;
+}
+.owner button,
+.owner .uploader,
+.owner a {
+  background: #ffe2bb12;
+  border-radius: 5px;
+  padding: 6px 13px;
+  color: inherit;
+  font-size: 14px;
+  cursor: pointer;
+  white-space: nowrap;
+  text-decoration: none;
+}
+.owner button:hover,
+.owner a:hover,
+.owner .uploader:hover {
+  background: #ffdfa029;
+  color: #fff4c1;
+}
+.owner .ownerMenu .current {
+  background: #ffcc8128;
+  box-shadow: inset 3px 0 #ffd086;
+  color: #ffdf9b;
+}
+.owner .primary {
+  background: #ffd595;
+  color: #43271b;
+  font-weight: 600;
+}
+.owner .primary:hover {
+  background: #ffe7b7;
+  color: #412517;
+}
+.owner button:disabled {
+  opacity: 0.52;
+  cursor: default;
+}
+.ownerMain {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  min-height: 0;
+}
+.ownerHead,
+.ownerFoot,
+.bar,
+.ownerRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.ownerHead,
+.ownerFoot,
+.ownerBody {
+  padding: 15px clamp(16px, 2.4vw, 36px);
+}
+.ownerHead {
+  border-bottom: 1px solid #fff1ca25;
+}
+.ownerHead strong {
+  font-size: 18px;
+  letter-spacing: 1px;
+  margin-right: auto;
+}
+.ownerFoot {
+  border-top: 1px solid #fff1ca25;
+  justify-content: space-between;
+  color: #f8d699;
+  font-size: 13px;
+  overflow: auto;
+  max-height: 80px;
+}
+.ownerBody {
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.owner fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-inline-size: 0;
+}
+.ownerRow,
+.messageItem {
+  border-bottom: 1px solid #fff2bf22;
+  padding: 13px 0;
+}
+.ownerRow > div,
+.ownerRow .entryName {
+  flex: 1;
+  text-align: left;
+  padding: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  font-size: 15px;
+  background: transparent;
+}
+.ownerRow > div small,
+.entryName small {
+  display: block;
+  margin-top: 3px;
+}
+.owner small,
+.owner .asideNote,
+.owner .stickyBar span {
+  font-size: 13px;
+  color: #e1c7af;
+}
+.owner .live {
+  color: #b5e4bd;
+}
+.owner input:not([type="checkbox"], [type="range"]),
+.owner select,
+.owner textarea {
+  background: #1e100d6e;
+  border: 1px solid #ffeac534;
+  padding: 8px 10px;
+  border-radius: 5px;
+  font: inherit;
+  color: #fff4dd;
+  max-width: 100%;
+}
+.owner option,
+.filters option,
+.photoSelect option {
+  background: #38251e;
+  color: #fff6e0;
+}
+.owner :is(input, select, textarea):focus {
+  outline: 1px solid #ebbd7c;
+}
+.owner textarea {
+  width: 100%;
+  resize: vertical;
+  line-height: 1.85;
+  user-select: text;
+}
+.owner input[type="number"] {
+  width: 66px;
+}
+.owner input {
+  accent-color: #f8c274;
+}
+.owner :is(input, textarea)::placeholder {
+  color: #e4ceb297;
+}
+.owner .bar {
+  margin: 8px 0 14px;
+  flex-wrap: wrap;
+}
+.bar > input,
+.bar > select {
+  flex: 1 1 120px;
+}
+.owner .uploadBar {
+  padding: 12px;
+  background: #f8d09010;
+  border-radius: 6px;
+}
+.owner .stickyBar {
+  position: sticky;
+  top: -16px;
+  background: #38251ef7;
+  z-index: 2;
+  padding: 10px;
+  border-radius: 5px;
+}
+.owner .prefGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(265px, 100%), 1fr));
+  gap: 0 24px;
+}
+.prefGrid label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border-bottom: 1px solid #ffe4d125;
+  padding: 10px 0;
+  overflow-wrap: anywhere;
+}
+.prefGrid input {
+  max-width: 65% !important;
+}
+.owner summary {
+  cursor: pointer;
+  color: #edca95;
+  padding: 8px 0;
+}
+.owner .entryTitle {
+  width: 100%;
+  font-size: 19px !important;
+}
+.ownerPreview {
+  padding: 6px 22px;
+  min-height: 180px;
+  background: #fff4d9;
+  color: #41291a;
+  border-radius: 5px;
+  line-height: 1.9;
+}
+.owner .assetThumb {
+  width: 60px;
+  height: 48px;
+  object-fit: cover;
+  border-radius: 5px;
+}
+.owner iframe {
+  width: 100%;
+  height: 52vh;
+  border: 0;
+}
+.owner audio {
+  max-width: 100%;
+}
+.replyText,
+.messageItem p {
+  white-space: pre-wrap;
+  user-select: text;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 800px) {
+  .ownerHead,
+  .ownerBody,
+  .ownerFoot {
+    padding: 11px;
+  }
+  .ownerHead strong {
+    font-size: 15px;
+  }
+  .owner button,
+  .owner .uploader,
+  .owner a {
+    font-size: 13px;
+    padding: 6px 8px;
+  }
+  .owner .bar,
+  .ownerRow,
+  .ownerHead {
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .owner small {
+    font-size: 11px;
+  }
+  .ownerRow .entryName {
+    font-size: 14px;
+  }
+  .owner .assetThumb {
+    width: 40px;
+    height: 40px;
+  }
+  .owner .stickyBar {
+    top: -11px;
+  }
+}
+
+.owner .ownerPreview a {
+  color: #81480f;
+  background: none;
+  text-decoration: underline;
+  padding: 0;
+  white-space: normal;
+}
+
+@media (max-width: 800px) {
+  .owner .searchBar:has(> button:nth-child(4)) {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .owner .searchBar:has(> button:nth-child(4)) > :nth-child(-n + 2) {
+    grid-column: span 3;
+  }
+  .owner .searchBar:has(> button:nth-child(4)) > :nth-child(n + 3) {
+    grid-column: span 2;
+  }
+}

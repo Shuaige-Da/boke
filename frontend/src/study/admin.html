@@ -1,0 +1,64 @@
+<section id="admin" v-if="stage==='admin'" aria-label="管理员页面">
+ <div class="adminTop"><span class="brand" v-html="word"></span><div v-if="signed" class="ownerTitle">私人书房</div><div class="ownerActions"><button v-if="signed" @click="logoutStudy">退出登录</button><button class="return" @click="studyBack(true)">← 返回{{prior==='home'?'博客':'山谷'}}</button></div></div>
+ <div v-if="!signed" class="desk pixel">
+  <form v-if="!signed" @submit.prevent="loginStudy">
+   <div class="eyebrow"><i v-html="icon('pen')"></i>RainWave　/　私人书房</div>
+   <h2>{{configured===null?'连接书房':configured?'欢迎回来':'设置书房密码'}}</h2>
+   <template v-if="configured!==null">
+    <p>{{configured?'输入管理员密码进入书房。':'首次使用，请设置本机专用密码，至少 10 个字符。'}}</p>
+    <input name="username" hidden autocomplete="username" value="admin">
+    <input type="password" aria-label="书房密码" v-model="password" :autocomplete="configured?'current-password':'new-password'" required minlength="10" maxlength="128" placeholder="书房密码">
+    <input v-if="!configured" type="password" aria-label="确认密码" v-model="repeatPass" autocomplete="new-password" required minlength="10" maxlength="128" placeholder="再输入一次">
+    <input v-if="needsCode" aria-label="动态验证码" v-model="otp" placeholder="动态验证码" inputmode="numeric" autocomplete="one-time-code">
+    <button class="write" :disabled="busy">{{configured?'打开书房':'设置并进入'}} <b>↗</b></button>
+   </template>
+   <button type="button" class="pages" v-else-if="studyAlert" @click="checkSession">重新连接</button>
+  </form>
+  <p v-if="studyAlert" class="studyAlert" role="alert">{{studyAlert}}</p>
+ </div>
+ <section class="owner" v-else :class="{composing:desk==='draft'}">
+  <svg v-if="deskVisible&&leftTools.includes(locker)" class="deskWire" aria-hidden="true">
+    <g v-if="wireDesk.path" :key="locker">
+      <path class="wireShade" :d="wireDesk.path"/><path class="wireTrace" :d="wireDesk.path" pathLength="1"/><path class="wireGlint" :d="wireDesk.path"/>
+      <rect v-for="[x,y] in wireDesk.dots" :x="x-3" :y="y-3" width="6" height="6" fill="#ffedab" stroke="#fff8d9"/>
+    </g>
+   </svg>
+  <aside ref="deskRail" @scroll="measureWire" class="ownerMenu pixel" aria-label="内容管理">
+   <button v-for="k in leftTools" :aria-label="adminTabs[k]" :title="adminTabs[k]" @click="chooseDesk(k)" :class="{current:deskVisible&&locker===k}">
+    <i v-html="icon(ownerIcons[k])"></i><span>{{adminTabs[k]}}</span><b v-if="k==='review'&&pendingCount">{{pendingCount}}</b>
+   </button>
+  </aside>
+  <aside class="ownerTools" aria-label="书房工具">
+   <a href="/?guest=1&from=study#home" target="_blank" rel="noopener" class="circle" title="游客预览" aria-label="游客预览"><i v-html="icon('preview')"></i><span>游客预览</span></a>
+   <button v-for="k in rightTools" class="circle" :class="{current:deskVisible&&locker===k}" :title="narrow?null:adminTabs[k]" :aria-label="adminTabs[k]" @click="chooseDesk(k)">
+    <i v-html="icon(ownerIcons[k])"></i><span>{{adminTabs[k]}}</span>
+   </button>
+  </aside>
+  <div ref="deskPanel" class="ownerMain pixel" :class="{maximized:expandedPane}" v-show="deskVisible">
+   <div class="ownerHead"><i v-html="icon(ownerIcons[locker])"></i><strong>{{adminTabs[locker]}}</strong>
+   <button v-if="desk" @click="studyBack(false)">← 列表</button>
+   <button v-else class="panelClose" aria-label="收起工作区" @click="deskVisible=false">×</button></div>
+   <div class="ownerBody" ref="workspace">
+    <div v-if="!prefs">正在打开书房… <button @click="checkSession">重试</button></div>
+    <fieldset v-else :disabled="busy">
+     <!--RULES-->
+     <div v-if="!desk&&(isUpload||['posts','links','work'].includes(locker))" class="bar searchBar">
+      <input placeholder="搜索标题或内容" v-model="ownerSearch">
+      <select v-model="ownerGroup"><option value="">全部分组</option><option v-for="g in groupChoices">{{g}}</option></select>
+      <template v-if="['posts','study'].includes(locker)">
+       <button v-if="locker==='posts'" @click="editPost();edit.category=2;edit.access='owner'">记生活</button>
+       <button class="primary" @click="editPost()">{{locker==='study'?'写学习笔记':'写文章'}}</button>
+       <label class="uploader">导入正文<input hidden type="file" accept=".txt,.md,.markdown,.html,.htm" @change="importPost($event.target)"></label>
+      </template>
+      <button v-if="['work','links'].includes(locker)" class="primary" @click="selectAsset()">新增{{adminTabs[locker]}}</button>
+     </div>
+     <!--WRITING-->
+     <!--MEDIA-->
+     <!--INBOX-->
+     <!--SETTINGS-->
+    </fieldset>
+   </div>
+   <div class="ownerFoot" role="status">{{studyAlert||(busy?'处理中…':dirty?'有未保存的更改':'私人书房 · RainWave')}}<small v-if="desk==='draft'">{{drift}}</small></div>
+  </div>
+ </section>
+</section>

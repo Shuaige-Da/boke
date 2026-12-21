@@ -1,0 +1,113 @@
+<div id="app" v-cloak>
+<div id="study" aria-hidden="true"></div>
+<canvas id="passage" aria-hidden="true"></canvas>
+<div class="edges"></div>
+<main id="intro" :inert="stage!=='welcome'">
+<div v-if="stage==='welcome'" v-show="flags.season" class="introSeasons"><div class="seasonPicks" role="group" aria-label="场景季节">
+  <button v-for="(n,i) in ['自动',...seasonNames]" :class="{lit:choice===i-1}" :aria-pressed="choice===i-1" @click="chooseSeason(i-1)" :title="i===0?'按本机月份切换':seasonViews[i-1]">{{n}}</button>
+ </div></div>
+<button v-if="guest&&stage==='welcome'" class="guestReturn returnIntro" @click="returnOwner">← 返回书房</button>
+<div class="welcomeWrap">
+<div class="title"><div class="logo" v-html="word"></div><i class="twinkle"></i><i class="twinkle"></i></div>
+<button id="enter" class="enterBtn pixel" aria-label="进入博客" @click="startVisit"><span>{{site.welcome||'进入博客'}}</span><b class="arrow"></b></button>
+</div>
+</main>
+
+<button id="hit-hut" class="hot" v-if="!guest&&!loft&&!inside&&['welcome','home'].includes(stage)&&!panel&&!popup&&!chooser&&!menu&&!journey" aria-label="小屋 · 管理员入口" @click.stop="travel('admin')"></button>
+<!--ADMIN-->
+<div id="home" :inert="stage!=='home'||rid>=0||loft">
+
+ <section id="mixer" class="pixel" v-if="musicPanel">
+  <div class="head"><h3>湖畔音乐</h3><button class="close" @click="musicPanel=false" aria-label="关闭播放器">×</button></div>
+  <template v-if="song">
+   <p>{{song.title}}</p>
+   <div class="mixActions"><button v-if="flags.skip" @click="moveSong(-1)">上一首</button><button @click="playSong()">{{playing?'暂停':'播放'}}</button><button v-if="flags.skip" @click="moveSong(1)">下一首</button></div>
+   <label>音量　<input v-model.number="volume" type="range" min="0" max="100"></label>
+   <div v-if="flags.playlist" class="songs"><button v-for="(t,i) in musicList" :disabled="!flags.skip" :class="{chosen:song===t}" @click="playSong(i)">{{i+1}}　{{t.title}}</button></div>
+   <small>{{musicError}}</small>
+  </template>
+  <p v-else>当前时段还没有可播放的音乐。</p>
+ </section>
+ <header>
+  <button title="回到花坡" class="brand" aria-label="回到欢迎画面" @click="travel('back')" v-html="word"></button>
+  <nav id="nav" :class="{open:menu}" aria-label="顶部导航">
+   <button v-for="(name,i) in topNav" v-show="(!navKeys[i]||flags[navKeys[i]])&&(!guest||i!==6)" :key="i" :class="{active:section===i}" @click="openNav(i)"><i v-if="i===6" v-html="icon('attic')"></i>{{name}}</button>
+  </nav>
+  <button class="menu" aria-label="切换导航" @click="menu=!menu" v-html="icon('menu')"></button>
+  <button v-if="guest&&stage==='home'" class="guestReturn" @click="returnOwner">← 返回书房</button>
+  <div v-else class="status"><span v-html="icon(solar?'time':'moon')"></span><time>{{displayTime}}</time></div>
+ </header>
+ <aside id="rail" v-show="sideKeys.some(k=>flags[k])" class="pixel" aria-label="文章分类">
+  <div id="categories">
+   <button v-for="([k,label],i) in cats" class="cat" v-show="flags[sideKeys[i]]" :class="{active:category===i}" :aria-label="label" @click="openCat(i)">
+    <i v-html="icon(k)"></i><span>{{label}}</span>
+   </button>
+  </div>
+ </aside>
+ <button v-if="guest&&stage==='home'" class="circle previewToggle" title="返回书房" aria-label="退出游客预览" @click="returnOwner" v-html="icon('preview')"></button>
+ <aside id="tools" aria-label="工具">
+  <button v-for="([k,label],i) in tools" class="circle" v-show="flags[toolKeys[i]]" :title="i===1&&playing?'正在播放 · 背景音乐':label" :class="{active:i===4&&chooser||i===1&&playing||i===2&&popup||i===0&&search}" :aria-label="i===1&&playing?'正在播放 · 背景音乐':label" @click="tool(i)" v-html="icon(i===1&&playing?'sound':k)"></button>
+ </aside>
+ <svg id="wire" aria-hidden="true" :class="{on:path}">
+  <g v-if="path" :key="category">
+   <path id="wideshadow" :d="path"/><path id="line" :d="path" pathLength="1"/><path id="spark" :d="path"/>
+   <rect v-for="[x,y] in dots" :x="x-3" :y="y-3" width="6" height="6" fill="#fff2b4" stroke="#fffce0"/>
+  </g>
+ </svg>
+ <section id="sheet" v-if="panel" class="pixel show" :class="{chatPanel:category===5}" :key="panel" aria-label="内容面板">
+  <div class="head"><i v-html="icon(symbol)"></i><h2>{{panel}}</h2>
+   <small v-if="!pageText && !post && category!==3&&category!==5">{{results.length}} 篇</small>
+   <button class="pick" v-if="category===0&&flags.archive" @click="showArchive=!showArchive">{{showArchive?'最新':'按月归档'}}</button>
+   <button class="close" @click="clear" aria-label="关闭面板">×</button>
+  </div>
+  <input v-if="search&&!post" v-model="query" placeholder="搜索文章标题或内容" aria-label="搜索文章" id="query">
+  <!--ASSISTANT-->
+  <div v-else class="scroller" :key="post?.[0]||panel">
+   <div v-if="category===3" class="siteList">
+    <div class="filters"><input v-if="flags.search" placeholder="搜索名称或简介" v-model="filterWord"><select v-model="filterGroup"><option value="">全部分类</option><option v-for="g in [...new Set(resources('links').map(x=>x.folder).filter(Boolean))]">{{g}}</option></select></div>
+    <a v-for="x in publicLinks" :href="x.url" target="_blank" rel="noopener noreferrer" class="row"><b>{{x.title}} ↗</b><time>{{x.folder}}</time><span>{{x.description||x.url}}</span></a>
+    <p v-if="!publicLinks.length">这里还没有匹配的网站。</p>
+   </div>
+   <article v-else-if="post||pageText">
+    <button class="back" v-if="post" @click="post=null">← 返回列表</button>
+    <h3 v-if="post">{{post[0]}}</h3>
+    <p v-for="p in (post?post[3]:pageText).split('\n')">{{p}}</p>
+   </article>
+   <template v-else>
+    <template v-for="(item,index) in results" :key="item[4]">
+    <div class="monthLine" v-if="showArchive&&(!index||results[index-1][2].slice(0,2)!==item[2].slice(0,2))">{{item[2].slice(0,2)}} 月</div>
+    <button class="row" @click="read(item)">
+     <b><img v-if="resources('album').some(x=>x.id===item[5].cover)" class="listCover" :src="'/api/files/'+item[5].cover+'?thumb=1'">{{item[0]}}</b><time>{{item[2]}} ↗</time><span>{{item[5].summary||item[3].split('\n')[0]}}</span>
+    </button>
+    </template>
+    <p v-if="!results.length" style="padding-top:14px">没有匹配的文章，换个关键词试试。</p>
+   </template>
+  </div>
+ </section>
+ <section id="backdrops" class="pixel" v-if="chooser" aria-label="选择背景">
+  <div class="head"><h3>切换背景</h3><button class="close" aria-label="收起背景" @click="chooser=false">×</button></div>
+  <button v-for="[id,n] in [['meadow',seasonViews[season]],['window','湖畔窗前']]" :key="id" :aria-pressed="inside===(id==='window')" @click="chooser=false;travel(id)">
+   <span :class="id"></span>{{n}}<b v-if="inside===(id==='window')">✓</b>
+  </button>
+ </section>
+ <section id="pop" class="pixel" v-if="popup">
+  <div class="head"><h3>湖畔设置</h3><button class="close" aria-label="关闭设置" @click="popup=false">×</button></div>
+  <template v-if="flags.season"><div class="seasonRow">{{seasonViews[season]}} <small>{{seasonError||(swapping?'切换中':choice===-1?'跟随月份':'手动选择')}}</small></div><div class="seasonPicks" role="group" aria-label="场景季节">
+  <button v-for="(n,i) in ['自动',...seasonNames]" :class="{lit:choice===i-1}" :aria-pressed="choice===i-1" @click="chooseSeason(i-1)" :title="i===0?'按本机月份切换':seasonViews[i-1]">{{n}}</button>
+ </div></template><template v-if="flags.time"><div class="dayhead"><label for="day">场景时间</label><button class="sync" :class="{on:sync}" @click="setHour(null)">{{sync?'跟随本地时间':'恢复实时'}}</button></div>
+  <div class="dial">{{dial}} <small>· {{period}}</small></div>
+  <input id="day" type="range" min="0" max="1439" step="1" :value="sync?Math.floor(hour*60):manual" @input="setHour($event.target.value)">
+  <div class="periods"><button v-for="[h,n] in [[6.5,'日出'],[12,'正午'],[17.6,'日落'],[22,'月夜']]" @click="setHour(h*60)">{{n}}</button></div>
+  </template><template v-if="flags.wind"><p>风力　<button class="pick" @click="windToggle">{{audio?'关闭风声':'开启风声'}}</button></p>
+  <div class="toolrow"><button v-for="(n,i) in ['微风','和风','强风']" class="pick" :class="{on:wind===i}" @click="changeWind(i)">{{n}}</button></div>
+  </template><template v-if="flags.effects"><p>场景动画</p>
+  <div class="toolrow"><button v-for="(n,i) in ['流畅','节能','静止']" class="pick" :class="{on:quality===i}" @click="changeQuality(i)">{{n}}</button></div>
+ </template></section>
+ <div class="foot left"><span v-html="icon('flower')"></span>{{inside?seasonNames[season]+' · 湖畔窗前':seasonViews[season]}}<i></i>{{period}}</div>
+ <div class="foot right" v-if="flags.wind"><button id="switch" @click="tool(2)">{{['微风','和风','强风'][wind]}}</button><b class="gust"><em></em><em></em><em></em></b></div>
+</div>
+<button v-if="stage==='quiet'" id="wake" class="circle" aria-label="退出沉浸模式" @click="go('home')" v-html="icon('restore')"></button>
+<!--POST-->
+<!--LOFT-->
+<!--READ-->
+</div>

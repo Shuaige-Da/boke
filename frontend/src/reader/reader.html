@@ -1,0 +1,86 @@
+<section id="reader" v-if="rid>=0" :class="['tone'+paper,phase,{duo,clean,diary:story[1]===2,album:story[1]===7,night:hour>=18||hour<6,noDeskMotion:quality===2}]" :style="palette" aria-label="窗前阅读" @click.self="pane=''">
+ <canvas id="readingSky" v-show="phase" aria-hidden="true"></canvas>
+ <div id="slidingDesk" v-if="phase" aria-hidden="true"><i class="leftArt"></i><i class="midArt"></i><i class="rightArt"></i></div>
+ <div id="tableArt" aria-hidden="true"><i class="leftArt"></i><i class="midArt"></i><i class="rightArt"></i><i class="shineLamp"></i><i class="mist"></i><i class="mist second"></i><i class="sleepZ">z</i></div>
+ <div class="deskTargets" v-if="!phase&&!clean&&!narrow">
+  <button v-for="([text,action],i) in deskTools" v-show="(action!=='pen'||flags.comments)&&(action!=='cup'||flags.wind)" :class="'prop prop'+i" :aria-label="text" :title="text" @click="deskClick(action)"></button>
+ </div>
+ <button class="skipBook" v-if="phase" @click="skipBook(true)">跳过动画 ›</button>
+ <div class="readTop">
+  <button @click="leave" class="glassBtn" :aria-label="loft?'返回阁楼':'返回文章列表'"><span>←</span> 返回</button>
+  <span class="booktime">{{sync?clock.slice(0,5):dial}}</span>
+ </div>
+ <div id="journal" @click="pane=''">
+  <div class="binding" v-if="!duo&&!clean"></div>
+  <div class="bookFold" v-if="duo"></div>
+  <button class="ribbon" title="文章目录" aria-label="文章目录" @click.stop="togglePane('目录')"><svg viewBox="0 0 18 18" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 4h2m2 0h10M2 9h2m2 0h10M2 14h2m2 0h10"/></svg></button>
+  <div id="viewport" tabindex="0" aria-label="文章正文" @scroll="updateRead" @wheel="pageWheel" @touchstart="startX=$event.touches[0].clientX" @touchend="Math.abs(startX-$event.changedTouches[0].clientX)>56&&turn(Math.sign(startX-$event.changedTouches[0].clientX))">
+   <div id="leaf" :key="rid" :style="{transform:duo?'translateX(-'+shift+'px)':''}">
+    <div class="mast" data-block>
+     <div class="byline"><span>{{typeName}}</span><i></i> RainWave</div>
+     <h1>{{story[0]}}</h1>
+     <div class="meta">{{story[2].replace('.',' 月 ')}} 日　·　{{sizeText}} 字　·　约 {{Math.ceil(sizeText/350)}} 分钟</div>
+     <svg class="stamp" viewBox="0 0 126 60" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="87" cy="17" r="10" fill="currentColor" stroke="none" opacity=".33"/><path d="M5 39L31 20 42 29 60 8 89 37 102 28 123 40M19 39L33 31 38 34 56 20 63 24 68 17M50 37L65 25 76 36M0 41H126M21 45H98M65 49H114M30 53H71M82 54H97M12 49H36M21 11l5 3 5-3M37 6l4 2 4-2"/><path fill="currentColor" d="M8 40l6-9H11l6-10 6 10H20l6 9M97 40l6-9h-3l6-12 6 12h-3l6 9"/></svg>
+    </div>
+    <div v-if="formatted" v-html="renderedArticle" class="markdown" @load.capture="measure"></div>
+    <template v-else><template v-for="(block,i) in blocks" :key="i">
+     <h2 :id="'block'+i" data-block v-if="block.head">{{block.head}}</h2>
+     <details v-if="block.kind==='code'" class="snippet" data-block open @toggle="measure">
+      <summary>JavaScript <button @click.prevent.stop="copySnippet(block.text)">复制</button></summary>
+      <pre><code v-for="(line,n) in block.text.split('\n')" :key="n"><i>{{n+1}}</i><span v-html="paintCode(line)"></span></code></pre>
+     </details>
+     <figure v-else-if="block.kind==='image'" data-block><img :src="picture(block.image)" :alt="block.text" @load="measure"><figcaption>{{block.text}}</figcaption></figure>
+     <p v-else-if="block.text" data-block>{{block.text}}</p>
+    </template>
+    </template><div v-if="!duo" class="endMark" data-block>◆</div>
+   </div>
+  </div>
+  <div class="lastPage" v-if="duo&&atEnd&&total%2"><span v-html="icon('flower')"></span><i>读至此处</i><button v-if="nextRead>=0" @click="adjacent(1)">{{story[1]===4?'下一章':'下一篇'}} · {{items[nextRead][0]}} →</button><button v-else @click="leave">{{loft?'返回阁楼':'返回文章列表'}}</button></div>
+  <div v-if="flip" class="turnLeaf" :class="{reverse:flip<0}"></div>
+  <div class="folio">
+   <button v-if="duo" :disabled="!spread" @click="turn(-1)">‹ 上一页</button>
+   <button v-else :disabled="prevRead<0" @click="adjacent(-1)">‹ {{story[1]===4?'上一章':'上一篇'}}</button>
+   <span v-if="duo" class="pgNumber">{{pageNo}}</span>
+   <template v-else><progress :value="now" max="100"></progress><span>{{now}}%</span></template>
+   <button v-if="duo&&atEnd&&story[1]===4&&nextRead>=0" @click="adjacent(1)">下一章 ›</button>
+   <button v-else-if="duo" :disabled="atEnd" @click="turn(1)">下一页 ›</button>
+   <button v-else :disabled="nextRead<0" @click="adjacent(1)">{{story[1]===4?'下一章':'下一篇'}} ›</button>
+  </div>
+ </div>
+ <div class="readTools">
+  <button class="glassBtn" title="排版" aria-label="排版" @click="togglePane('排版')">Aa</button>
+  <button class="glassBtn" :aria-label="clean?'退出专注':'专注阅读'" :title="clean?'退出专注':'专注阅读'" @click="pane='';reflow('clean',!clean)" v-html="icon(clean?'restore':'view')"></button>
+  <button class="glassBtn" aria-label="更多工具" title="更多工具" @click="togglePane('工具')">•••</button>
+ </div>
+ <aside class="accessory" v-if="pane">
+  <div class="head"><h3>{{pane}}</h3><button class="close" @click="pane=''" aria-label="收起工具">×</button></div>
+  <template v-if="pane==='目录'">
+   <button class="opt" @click="jump(-1)">{{story[0]}}</button>
+   <template v-for="(block,i) in blocks"><button v-if="block.head" class="opt" @click="jump(i)">{{block.head}}</button></template>
+  </template>
+  <template v-if="pane==='排版'">
+   <div class="options"><span>字号</span><button @click="reflow('pt',Math.max(14,pt-1))">A−</button>{{pt}}<button @click="reflow('pt',Math.min(26,pt+1))">A+</button></div>
+   <div class="options"><span>行距</span><button v-for="n in [1.65,1.95,2.25]" :class="{chosen:leading===n}" @click="reflow('leading',n)">{{n}}</button></div>
+   <div class="options"><button v-for="(n,i) in faces" :class="{chosen:face===i}" @click="reflow('face',i)">{{n}}</button></div>
+   <div class="options"><button class="swatch" v-for="(n,i) in papers" :class="['tone'+i,{chosen:paper===i}]" :aria-label="n" :title="n" @click="reflow('paper',i)">{{paper===i?'✓':''}}</button></div>
+   <div class="options" v-if="!narrow&&!clean"><button :class="{chosen:!duo}" @click="reflow('book',false)">单页卷读</button><button :class="{chosen:duo}" @click="reflow('book',true)">双页翻阅</button></div>
+  </template>
+  <template v-if="pane==='工具'">
+   <button class="opt" @click="pane='目录'">文章目录</button>
+   <button class="opt" v-if="flags.shareArticle" @click="shareArticle">复制文章链接</button>
+   <button class="opt" v-if="flags.comments" @click="pane='评论'">评论　{{notes.length}}</button>
+   <button class="opt" v-if="flags.fullscreen" @click="fullToggle">{{full?'退出全屏':'全屏阅读'}}</button>
+   <button class="opt" v-if="flags.wind" @click="windToggle">{{audio?'关闭风声':'开启风声'}}</button>
+   <button class="opt" @click="jump(-1)">回到开头</button>
+   <div class="options"><button :disabled="prevRead<0" @click="adjacent(-1)">{{story[1]===4?'上一章':'上一篇'}}</button><button :disabled="nextRead<0" @click="adjacent(1)">{{story[1]===4?'下一章':'下一篇'}}</button></div>
+   <small>已阅读 {{elapsed}}</small>
+  </template>
+  <template v-if="pane==='评论'">
+   <p v-for="entry in notes" class="note">{{entry}}</p>
+   <template v-if="flags.writeComments"><textarea v-model="ink" maxlength="160" aria-label="评论内容" placeholder="写下读到这里的感想…"></textarea>
+   <button class="opt" :disabled="!ink.trim()" @click="comment">发表评论</button>
+   <small>审核后公开，限 160 字。</small></template>
+  </template>
+ </aside>
+ <div v-if="hint" class="readHint" role="status">{{hint}}</div>
+</section>

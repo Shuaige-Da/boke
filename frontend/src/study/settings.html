@@ -1,0 +1,30 @@
+<form v-if="locker==='site'" @submit.prevent="savePrefs" @input="dirty=true">
+ <div class="bar stickyBar"><button class="primary">保存设置</button><span>保存后在游客预览中查看结果</span></div>
+  <div class="prefGrid">
+   <label>欢迎按钮<input v-model="prefs.welcome" maxlength="20" placeholder="进入博客"></label>
+   <label>联系邮箱<input type="email" v-model.trim="prefs.email"></label>
+   <label>GitHub<input type="url" v-model.trim="prefs.github" placeholder="个人主页链接"></label>
+   <label>默认背景<select v-model="prefs.background"><option value="window">湖畔窗前</option><option value="meadow">花坡</option></select></label>
+   <label>默认季节<select v-model="prefs.theme"><option value="auto">跟随月份</option><option v-for="(k,i) in seasonCodes" :value="k">{{seasonNames[i]}}</option></select></label>
+   <label>时钟<select v-model="prefs.clock"><option value="24">24 小时</option><option value="12">12 小时</option><option>日期</option></select></label>
+   <label>播放模式<select v-model="prefs.mode"><option>顺序</option><option>单曲</option><option>随机</option></select></label>
+   <label>默认音量 {{prefs.volume}}%<input type="range" v-model.number="prefs.volume" min="0" max="100"></label>
+   <label>点击进入时播放音乐<input v-model="prefs.autoplay" type="checkbox"></label>
+  </div>
+  <h3>关于我</h3><textarea rows="5" maxlength="800" v-model="prefs.intro"></textarea>
+</form>
+<template v-if="locker==='trash'">
+ <p class="asideNote">恢复的文章回到草稿，文件和链接恢复后仅房主可见。</p>
+ <div class="ownerRow" v-for="p in archive.filter(x=>x.deleted)"><div>{{p.title}}<small>{{labels[p.category]}}</small></div><button @click="recyclePost(p)">恢复文章</button></div>
+ <div class="ownerRow" v-for="x in inventory.filter(x=>x.deleted)"><div>{{x.title}}<small>{{adminTabs[x.kind]}}</small></div><button @click="recycleAsset(x)">恢复资源</button></div>
+ <p v-if="![...archive,...inventory].some(x=>x.deleted)">回收站为空。</p>
+</template>
+<template v-if="locker==='backup'">
+ <p class="asideNote">备份包括文章、私有资料、媒体、留言、AI 对话和设置，不包含登录密码和密钥。请妥善保管下载的文件。仅可恢复此服务保存的备份。</p>
+ <button class="primary" @click="backupAction()">创建备份</button>
+ <div class="ownerRow" v-for="x in snapshots"><div>{{x.name}}<small>{{(x.size/1048576).toFixed(2)}} MB</small></div><a :href="'/api/admin/backups/'+x.name">下载</a><button @click="backupAction(x.name)">恢复</button></div>
+</template>
+<template v-if="locker==='logs'">
+ <p class="asideNote">最近 100 条管理操作　<a v-if="prefs.features.docs!=='off'" href="/docs" target="_blank" rel="noopener">FastAPI 文档 ↗</a></p>
+ <div class="ownerRow" v-for="x in activity"><div>{{x.action}}</div><small>{{x.stamp}}</small></div>
+</template>

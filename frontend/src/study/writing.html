@@ -1,0 +1,53 @@
+<template v-if="['posts','study'].includes(locker)">
+ <template v-if="!desk">
+  <div class="ownerRow" v-for="d in recoverable">
+   <div>未提交 · {{d.data.title||'未命名'}}<small>{{d.stamp}}</small></div>
+   <button @click="editPost(d.data,d)">恢复编辑</button><button @click="dropAuto(d.key)">丢弃</button>
+  </div>
+  <template v-for="p in deskPosts" :key="p.id">
+  <div class="ownerRow" :data-post="p.id">
+   <button class="entryName" @click="editPost(p)">{{p.title}}<small>{{p.folder||labels[p.category]}}　·　{{p.day}}　·　版本 {{p.version}}</small></button>
+   <label v-if="locker==='posts'" class="accessChoice" :title="articleStatus(p)+' · '+({public:'公开',owner:'仅房主',inherit:'继承栏目'})[p.access]">
+    <span :class="{live:articleStatus(p)==='游客可见'}">{{articleStatus(p)}} <i></i></span>
+    <select class="accessButton" :aria-label="'修改权限 · '+p.title" :value="p.access" @change="quickAccess(p,$event)">
+     <option value="inherit">继承栏目</option><option value="public">公开</option><option value="owner">仅房主</option>
+    </select>
+   </label>
+   <small v-else>仅房主</small>
+   <button @click="editPost(p)">打开</button><button @click="recyclePost(p)">移除</button>
+  </div>
+  </template>
+  <p v-if="!deskPosts.length" class="asideNote">还没有{{locker==='study'?'笔记':'文章'}}，试试新建或导入。</p>
+ </template>
+ <div v-if="desk==='draft'" class="editor manuscript" @input="queueSave">
+  <input class="entryTitle" aria-label="文章标题" placeholder="标题" v-model="edit.title" maxlength="200">
+  <div class="bar">
+   <select v-if="locker!=='study'" v-model.number="edit.category" aria-label="栏目">
+    <option v-for="n in [1,2,6,7,9]" :value="n">{{labels[n]}}</option>
+    <option v-if="edit.category===4" :value="4">旧章节 · 已停用</option>
+   </select>
+   <input v-model.trim="edit.folder" placeholder="分组 / 课程" maxlength="90">
+   <select v-if="locker!=='study'" v-model="edit.access" aria-label="访问权限"><option value="inherit">继承栏目</option><option value="public">公开（受栏目限制）</option><option value="owner">仅房主</option></select>
+   <label>排序 <input type="number" v-model.number="edit.position"></label>
+
+  </div>
+  <details v-if="locker!=='study'"><summary>摘要、标签、链接与封面</summary>
+   <div class="bar"><input v-model="edit.summary" placeholder="文章摘要"><input v-model="edit.tags" placeholder="标签，用逗号分隔"><input v-model.trim="edit.slug" placeholder="文章别名，例如 fastapi-01"></div>
+   <div class="bar"><select v-model.number="edit.cover"><option :value="0">不设封面</option><option v-for="p in resources('album')" :value="p.id">{{p.title}}</option></select>
+   <select @change="insertPhoto($event.target.value);$event.target.value=''"><option value="">插入公开照片</option><option v-for="p in resources('album')" :value="p.id">{{p.title}}</option></select></div>
+  </details>
+  <!--SPLIT-->
+  <div class="bar"><small>{{edit.body.length}} 字</small>
+   <button v-if="edit.id" @click="duplicateDraft">另存副本</button><button v-if="edit.category===8" class="primary" @click="savePost(false)">保存笔记</button>
+   <template v-else><button @click="savePost(false)">{{edit.published?'转为草稿':'保存草稿'}}</button>
+   <button v-if="edit.category!==4" class="primary" @click="savePost(true)">{{edit.published?'更新文章':edit.access==='owner'?'保存为私有':'发布文章'}}</button></template>
+  </div>
+  <details v-if="revisions.length"><summary>历史版本 · {{revisions.length}}</summary>
+   <div class="ownerRow" v-for="x in revisions"><div>版本 {{x.data.version}} · {{x.data.title}}<small>{{x.stamp}}</small></div><button @click="restoreVersion(x.data)">载入此版</button></div>
+  </details>
+  <details v-if="bot.ready"><summary>AI 辅助写作</summary><p>点击后会把当前正文发送给 {{bot.model}}。生成结果需要手动采用。</p>
+   <button @click="askBot('为这篇文章生成简短摘要')">生成摘要</button> <button @click="askBot('润色文章并保留 Markdown 格式')">润色全文</button>
+   <template v-if="aiResult"><p class="replyText">{{aiResult}}</p><button @click="edit.summary=aiResult;queueSave()">用作摘要</button> <button @click="edit.body=aiResult;queueSave()">替换正文</button></template>
+  </details>
+ </div>
+</template>

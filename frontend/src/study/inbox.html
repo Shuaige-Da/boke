@@ -1,0 +1,38 @@
+<template v-if="locker==='review'">
+ <div class="bar reviewTabs"><button v-for="[key,name] in [['all','全部'],['mail','留言'],['comments','评论']]" :class="{primary:reviewFilter===key}" @click="reviewFilter=key">{{name}}</button>
+ <label><input type="checkbox" v-model="pendingOnly"> 仅显示待审核 · {{pendingCount}}</label></div>
+ <p v-if="!inbox.length" class="asideNote">没有符合条件的内容。</p>
+ <article class="messageItem" v-for="{kind,entry:x} in inbox" :key="kind+x.id" :data-kind="kind">
+  <small>{{kind==='mail'?'留言':'文章评论'}}　·　{{x.title||x.name}}　{{x.date}}　·　{{!x.approved?'待审核':x.hidden?'已隐藏':'审核通过'}}</small>
+  <p>{{x.text}}</p>
+  <textarea v-if="kind==='mail'" rows="2" placeholder="给访客回信（选填）" v-model="x.reply" maxlength="160"></textarea>
+  <div class="bar"><button class="primary" @click="moderateEntry(kind,x,'show')">{{kind==='mail'&&x.approved&&!x.hidden?'保存回信':'通过并公开'}}</button>
+   <button @click="moderateEntry(kind,x,'hide')">隐藏</button><button @click="moderateEntry(kind,x,'delete')">删除</button></div>
+ </article>
+</template>
+<div v-if="locker==='ai'" class="ownerTalk">
+ <div class="bar chatRow">
+  <select aria-label="书房对话" v-model.number="chatId"><option :value="0">新对话</option><option v-for="x in bot.chats" :value="x.id">{{x.title}}</option></select>
+  <button v-if="chatId" @click="chatId=0">＋ 新对话</button>
+  <button v-if="chatId" @click="removeTalk">删除对话</button>
+  <small>{{bot.model||'未连接模型'}}</small>
+ </div>
+ <div class="talkFeed" role="log" aria-label="房主对话" ref="ownerFeed">
+  <div class="chatWelcome" v-if="!currentTalk.length&&!pendingQuestion">
+   <i v-html="icon('bot')"></i><h3>今天想写点什么？</h3>
+   <p v-if="bot.ready">可以一起构思文章、梳理笔记，或讨论技术问题。</p>
+   <p v-else>请在服务环境中配置模型或安装本地模型。</p>
+  </div>
+  <div v-for="m in currentTalk" class="bubble" :class="{mine:m.role==='user'}">
+   <small>{{m.role==='user'?'房主':'助手'}}</small>
+   <button v-if="m.role==='assistant'" class="copyReply" @click="copyAnswer(m.content)">复制</button>
+   <div class="replyMarkdown markdown" v-if="m.role==='assistant'&&m.html" v-html="m.html"></div><p v-else>{{m.content}}</p>
+  </div>
+  <template v-if="pendingQuestion"><div class="bubble mine"><small>房主</small><p>{{pendingQuestion}}</p></div><small class="thinking">正在整理回答…</small></template>
+ </div>
+ <form class="composer" @submit.prevent="askBot()">
+  <textarea aria-label="向房主助手提问" rows="2" :placeholder="narrow?'输入问题…':'输入问题…　Shift + Enter 换行'"  v-model="askText" :disabled="!bot.ready" maxlength="50000" @keydown.enter.exact="!$event.isComposing&&($event.preventDefault(),askBot())"></textarea>
+  <button class="primary" :disabled="!bot.ready||!askText.trim()">发送 ↑</button>
+ </form>
+ <div class="talkFoot"><small>{{bot.provider==='remote'?'消息和近期上下文将发给 '+bot.model:'本地推理'}} · 对话仅房主可见</small><small>游客端 · {{bot.visitorLocal?'本地 Qwen3':'站内检索'}}</small></div>
+</div>

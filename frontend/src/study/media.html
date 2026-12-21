@@ -1,0 +1,41 @@
+<template v-if="isUpload||['links','work'].includes(locker)">
+ <template v-if="!desk">
+  <div v-if="isUpload" class="bar uploadBar">
+   <input v-model.trim="uploadGroup" :placeholder="ownerGroup||'上传到分组（选填）'" maxlength="90">
+   <label class="uploader">＋ 上传{{adminTabs[locker]}}<input hidden type="file" multiple :accept="accepted" @change="uploadAssets($event.target)"></label>
+   <small>支持多选 · 单个文件 ≤ 256 MB</small>
+  </div>
+  <p v-if="locker==='music'" class="asideNote">选中「加入播放列表」并设为公开，首页喇叭才会播放这首歌。季节、时段留空表示不限。</p>
+  <p v-if="locker==='work'" class="asideNote">填写 GitHub 仓库链接和演示地址。实际项目上线后，可在开放权限中关闭示例项目。</p>
+  <div class="ownerRow" v-for="x in assetList" :key="x.id">
+   <img v-if="x.mime.startsWith('image/')" class="assetThumb" :src="'/api/files/'+x.id+'?private=1&thumb=1'" loading="lazy">
+   <button class="entryName" @click="selectAsset(x)">{{x.title}}<small>{{x.folder||'未分组'}}　{{x.stack}} {{x.active?' · 已启用':''}}</small></button>
+   <small :class="{live:resources(locker).some(y=>y.id===x.id)}">{{resources(locker).some(y=>y.id===x.id)?'游客可见':'仅房主'}}</small>
+   <button @click="selectAsset(x)">打开</button><button @click="recycleAsset(x)">移除</button>
+  </div>
+  <p class="asideNote" v-if="!assetList.length">暂无{{adminTabs[locker]}}</p>
+ </template>
+ <form class="editor" v-if="asset" @input="dirty=true" @submit.prevent="saveAsset">
+  <input class="entryTitle" aria-label="资源标题" required maxlength="140" v-model.trim="asset.title" placeholder="名称">
+  <div class="bar">
+   <input v-model.trim="asset.folder" placeholder="分组 / 相册" maxlength="90">
+   <label>排序 <input type="number" required v-model.number="asset.position"></label>
+   <select aria-label="资源权限" v-if="locker!=='study'" v-model="asset.access"><option value="owner">仅房主</option><option value="public">公开（受栏目限制）</option><option value="inherit">继承栏目</option></select>
+  </div>
+  <div v-if="locker==='music'" class="bar"><label><input type="checkbox" v-model="asset.active"> 加入播放列表</label>
+   <template v-if="locker==='music'"><select v-model="asset.season"><option value="">四季</option><option v-for="s in seasonNames">{{s}}</option></select><select v-model="asset.period"><option value="">全天</option><option>日间</option><option>夜间</option></select></template>
+  </div>
+  <template v-if="!isUpload"><input type="url" v-model.trim="asset.url" :placeholder="locker==='work'?'GitHub 仓库地址':'https:// 网站地址'" required>
+   <div v-if="locker==='work'" class="bar"><input v-model="asset.stack" placeholder="技术栈"><input type="url" v-model.trim="asset.demo" placeholder="演示地址（选填）"></div>
+  </template>
+  <textarea v-model="asset.description" placeholder="简介或备注" rows="3"></textarea>
+  <div class="bar"><button class="primary">保存资源</button><a v-if="isUpload" :href="'/api/files/'+asset.id+'?private=1&download=1'">下载原件</a></div>
+  <template v-if="isUpload">
+   <img class="assetView" v-if="asset.mime.startsWith('image/')" :src="'/api/files/'+asset.id+'?private=1'">
+   <audio controls v-if="locker==='music'" :src="'/api/files/'+asset.id+'?private=1'"></audio>
+   <div v-if="previewHTML" class="markdown ownerPreview" v-html="previewHTML"></div>
+   <iframe v-if="asset.mime==='application/pdf'" title="阅读文档" :src="'/api/files/'+asset.id+'?private=1'"></iframe>
+   <a v-if="asset.mime==='application/pdf'" :href="'/api/files/'+asset.id+'?private=1'" target="_blank" rel="noopener">在新窗口阅读 ↗</a>
+  </template>
+ </form>
+</template>

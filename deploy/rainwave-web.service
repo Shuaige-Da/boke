@@ -1,0 +1,28 @@
+[Unit]
+Description=RainWave FastAPI
+After=network.target
+
+[Service]
+User=rainwave-web
+Group=rainwave-web
+WorkingDirectory=/opt/rainwave-web/current/backend
+Environment=RAINWAVE_PRODUCTION=1
+Environment=RAINWAVE_DATA=/var/lib/rainwave-web
+Environment=PYTHONDONTWRITEBYTECODE=1
+EnvironmentFile=-/etc/rainwave-web/owner.env
+ExecStart=/opt/rainwave-web/venv/bin/python -m uvicorn app.main:app --host 127.0.0.1 --port 8731 --proxy-headers --forwarded-allow-ips=127.0.0.1 --no-access-log --limit-concurrency 32 --timeout-keep-alive 3
+Restart=on-failure
+RestartSec=4
+StateDirectory=rainwave-web
+StateDirectoryMode=0700
+UMask=0077
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+MemoryHigh=210M
+MemoryMax=380M
+TasksMax=64
+
+[Install]
+WantedBy=multi-user.target

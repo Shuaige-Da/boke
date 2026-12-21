@@ -1,0 +1,1322 @@
+/* The attic is always a complete picture. Portrait devices pan inside the frame. */
+#nav button i svg {
+  width: 17px;
+  vertical-align: -2px;
+  margin-right: 7px;
+  filter: drop-shadow(0 2px 1px #4325);
+}
+@media (min-width: 761px) {
+  #nav {
+    gap: clamp(13px, 2.05vw, 43px);
+  }
+}
+@media (min-width: 761px) and (max-width: 970px) {
+  #nav {
+    gap: 11px;
+  }
+  #nav button {
+    font-size: 14px;
+  }
+  #nav button i {
+    display: none;
+  }
+}
+#loft {
+  --parch: #f7eedc;
+  --rust: #9f472b;
+  --wood: #483421;
+  --warm: #ffd997;
+  --top: clamp(62px, 10vh, 102px);
+  --bottom: clamp(92px, 13vh, 144px);
+  --serif: "Songti SC", SimSun, serif;
+  position: fixed;
+  inset: 0;
+  isolation: isolate;
+  z-index: 12;
+  color: #fff7e8;
+  background: #211525;
+  animation: loftEnter 0.62s ease both;
+}
+@keyframes loftEnter {
+  from {
+    opacity: 0;
+    transform: scale(1.075);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+#loft.closing {
+  animation: loftExit 0.34s both;
+}
+@keyframes loftExit {
+  to {
+    opacity: 0;
+    transform: scale(1.055);
+  }
+}
+#panorama {
+  position: absolute;
+  inset: 0;
+  overflow: auto hidden;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+#wings {
+  width: 100%;
+  min-width: 140dvh;
+  height: 100%;
+  position: relative;
+  background: var(--loft) center/100% 100%;
+  transition: filter 0.36s;
+}
+#wings:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#1208197d, transparent 22%, transparent 76%, #150a1999);
+  pointer-events: none;
+}
+.occupied #wings {
+  filter: blur(4px) saturate(0.85);
+}
+.loftLight {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(100deg, #18082923, #ffe8940b, #341d1917);
+}
+.dimmed .loftLight {
+  background: linear-gradient(0deg, #200d2773, transparent 38%), #27245350;
+}
+.dimmed .loftLight:after,
+.dimmed .loftLight:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(37% 19%, 63% 19%, 64% 52%, 36% 52%);
+  background: linear-gradient(#161943e8, #293b79a6, #34285588);
+}
+.dimmed .loftLight:before {
+  clip-path: polygon(38% 16%, 50% 3%, 62% 16%);
+  background: #11133ee3;
+}
+.atticLamp,
+.atticLantern {
+  position: absolute;
+  width: 18%;
+  aspect-ratio: 1;
+  top: 52%;
+  left: 15%;
+  translate: -50% -50%;
+  background: radial-gradient(#ffdf6373, transparent 63%);
+  animation: ember 4s ease-in-out infinite alternate;
+  pointer-events: none;
+  mix-blend-mode: screen;
+}
+.atticLantern {
+  top: 48%;
+  left: 82%;
+  width: 9%;
+  animation-delay: -3s;
+}
+@keyframes ember {
+  to {
+    opacity: 0.48;
+  }
+}
+.dust i {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  background: #fff4b8;
+  box-shadow: 0 0 5px #ffc55f;
+  pointer-events: none;
+  opacity: 0;
+  animation: floatDust 9s linear calc(-1.1s * var(--i)) infinite;
+}
+@keyframes floatDust {
+  0% {
+    opacity: 0;
+    transform: translate(-2vw, 3vh);
+  }
+  42% {
+    opacity: 0.75;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(3vw, -6vh);
+  }
+}
+.spot,
+.atticCat,
+.hanging {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  z-index: 1;
+  min-width: 42px;
+  min-height: 42px;
+}
+.spot b {
+  position: absolute;
+  left: 50%;
+  top: -14px;
+  translate: -50% -50%;
+  width: 12px;
+  height: 12px;
+  rotate: 45deg;
+  background: #ffeb93;
+  box-shadow:
+    0 0 0 2px #512e22,
+    0 0 12px 3px #ffc960;
+  animation: hintFloat 2.9s ease-in-out infinite alternate;
+  border: 2px solid #fffad2;
+}
+@keyframes hintFloat {
+  to {
+    translate: -50% -6px;
+    scale: 0.76;
+  }
+}
+.spot span {
+  opacity: 0;
+  position: absolute;
+  left: 50%;
+  top: -54px;
+  translate: -50% 6px;
+  padding: 5px 11px;
+  background: #2a1921df;
+  border: 1px solid #ffebbc91;
+  color: var(--warm);
+  font-size: 14px;
+  white-space: nowrap;
+  border-radius: 6px;
+  transition: 0.22s;
+  pointer-events: none;
+}
+.spot:is(:hover, :focus-visible, .marked) span {
+  opacity: 1;
+  translate: -50% 0;
+}
+.spot:hover b {
+  background: white;
+  animation: none;
+}
+.atticCat {
+  left: 50%;
+  top: 80%;
+  width: 13%;
+  height: 11%;
+}
+.atticCat span {
+  position: absolute;
+  top: 0;
+  left: 19%;
+  color: #fff6d2;
+  font: 600 16px monospace;
+  animation: purr 3.6s ease-in infinite;
+  text-shadow: 1px 2px 3px #5b261a;
+}
+.atticCat .happy {
+  color: #ff9380;
+  font: 27px Georgia;
+  animation: purr 1.2s ease-out infinite;
+}
+@keyframes purr {
+  0% {
+    opacity: 0;
+  }
+  45% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-5px, -30px) scale(1.5);
+  }
+}
+.hanging {
+  left: 55%;
+  width: 12%;
+  height: 7%;
+  top: 56%;
+}
+.loftBar,
+.shelfBar,
+.loftPane,
+#viewer,
+.loftHint {
+  position: absolute;
+  z-index: 4;
+}
+.loftBar {
+  height: var(--top);
+  left: 3%;
+  right: 3%;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  pointer-events: none;
+}
+.loftBar button,
+.shelfBar,
+.loftHint {
+  pointer-events: auto;
+  background: #231927ac;
+  border: 1px solid #ffebbe72;
+  box-shadow: 0 4px 15px #190b1f38;
+  backdrop-filter: blur(18px);
+  border-radius: 8px;
+}
+.loftBar button {
+  padding: 8px 16px;
+  letter-spacing: 1px;
+  font-size: 14px;
+}
+.loftBar button:hover {
+  background: #281c26e3;
+  color: var(--warm);
+}
+.loftBar .atticName {
+  position: absolute;
+  left: 50%;
+  translate: -50%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: none;
+  backdrop-filter: none;
+  border: none;
+  box-shadow: none;
+  text-shadow:
+    0 2px 4px #160e19,
+    0 0 9px #26131d;
+  font: bold 21px var(--serif);
+  letter-spacing: 4px;
+}
+.atticName svg {
+  width: 23px;
+  display: block;
+}
+.shelfBar {
+  left: 50%;
+  translate: -50%;
+  bottom: 3%;
+  display: flex;
+  align-items: center;
+  padding: 5px;
+  gap: 3px;
+  color: #fff4de;
+  white-space: nowrap;
+  background: #221a25cf;
+  border-radius: 12px;
+}
+.shelfBar button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 17px;
+  letter-spacing: 1px;
+  border-radius: 7px;
+}
+.shelfBar button:hover,
+.shelfBar button[aria-pressed="true"] {
+  background: #ffd9922e;
+  color: var(--warm);
+}
+.shelfBar svg {
+  width: 21px;
+  display: block;
+  filter: drop-shadow(0 2px 1px #1b0e1b);
+}
+.atticShade {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: #170e1e76;
+  width: 100%;
+  height: 100%;
+  cursor: default;
+}
+.loftPane {
+  --height: calc(100dvh - var(--top) - var(--bottom));
+  top: calc(var(--top) + var(--height) / 2);
+  left: 50%;
+  translate: -50% -50%;
+  width: min(760px, 86vw);
+  max-height: var(--height);
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #a376564e transparent;
+  background: var(--parch);
+  color: var(--wood);
+  box-shadow:
+    0 22px 60px #1d0b18a6,
+    0 0 0 1px #48281f60;
+  border-radius: 10px;
+  animation: pullOut 0.37s cubic-bezier(0.18, 0.72, 0.33, 1) both;
+}
+@keyframes pullOut {
+  from {
+    opacity: 0;
+    transform: translateY(24px) scale(0.965);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+#spaceClose {
+  position: absolute;
+  top: 14px;
+  right: 15px;
+  width: 34px;
+  height: 34px;
+  z-index: 2;
+  font: 25px/1 Arial;
+  border-radius: 50%;
+  background: #673f2110;
+}
+#spaceClose:hover {
+  background: #b2683645;
+}
+.loftPane h2 {
+  font: 700 clamp(25px, 2.1vw, 34px)/1.3 var(--serif);
+  letter-spacing: 0.04em;
+}
+.overline {
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  color: var(--rust);
+  margin-bottom: 6px;
+  font-weight: 600;
+}
+.station-album {
+  background: #f5ebd5;
+  width: min(760px, 90vw, calc((var(--height) - 215px) * 1.72 + 88px));
+  min-width: min(440px, 88vw);
+}
+.gallery {
+  padding: clamp(20px, 2.5vw, 38px);
+}
+.albumTop {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  padding-right: 12px;
+  margin-bottom: 18px;
+}
+.favorites {
+  color: var(--rust);
+  padding: 4px 9px;
+  font-size: 14px;
+  border-bottom: 1px solid currentColor;
+}
+.favorites[aria-pressed="true"] {
+  color: #455d5d;
+}
+.printGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px 18px;
+}
+.instant {
+  padding: 9px 9px 6px;
+  background: #fffdf5;
+  box-shadow:
+    1px 4px 10px #713d1728,
+    0 0 0 1px #89562d14;
+  transition: transform 0.21s;
+}
+.instant:nth-child(odd) {
+  rotate: -1deg;
+}
+.instant:nth-child(even) {
+  rotate: 1deg;
+}
+.instant:hover {
+  transform: translateY(-4px) rotate(-1deg);
+  z-index: 2;
+}
+.exposure {
+  width: 100%;
+  aspect-ratio: 16/9;
+  background-image: var(--prints);
+  background-size: 201% 201%;
+  background-repeat: no-repeat;
+}
+.print0 {
+  background-position: left top;
+}
+.print1 {
+  background-position: right top;
+}
+.print2 {
+  background-position: left bottom;
+}
+.print3 {
+  background-position: right bottom;
+}
+.instant > div + div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 4px 1px;
+  font: 600 16px var(--serif);
+}
+.instant em {
+  font: 13px SimSun;
+  border: 1px solid #b26a4b;
+  color: #ad4735;
+  padding: 2px;
+}
+.instant span {
+  margin-left: auto;
+  color: #9f523f;
+}
+.noLikes {
+  width: 100%;
+  height: 18vh;
+}
+#viewer {
+  z-index: 10;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: #100e17ed;
+  backdrop-filter: blur(18px);
+}
+.projection {
+  width: min(88vw, calc((100dvh - 165px) * 1.777), 1340px);
+}
+.projection .exposure {
+  animation: inkIn 0.3s ease;
+}
+.filmTop,
+.filmInfo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.filmTop {
+  font-size: 14px;
+  letter-spacing: 0.1em;
+  justify-content: space-between;
+  padding-bottom: 8px;
+}
+.filmInfo {
+  margin-top: 13px;
+}
+.filmInfo div {
+  margin-right: auto;
+}
+.filmInfo p {
+  font-size: 14px;
+  color: #ede2cdad;
+  margin-top: 3px;
+}
+.filmTop button,
+.filmInfo button {
+  font: 28px Georgia;
+  width: 40px;
+  height: 40px;
+  flex: none;
+}
+.filmInfo button {
+  border: 1px solid #fff5;
+  border-radius: 50%;
+  display: grid;
+  place-content: center;
+}
+.filmInfo button:hover {
+  color: var(--warm);
+  border-color: var(--warm);
+}
+.star[aria-pressed="true"] {
+  color: #f69987;
+}
+.loftHint {
+  bottom: 17%;
+  left: 50%;
+  translate: -50%;
+  z-index: 12;
+  padding: 8px 14px;
+  white-space: nowrap;
+}
+#loft.still,
+#loft.still * {
+  animation: none !important;
+  transition: none !important;
+}
+@media (max-width: 760px) {
+  #loft {
+    --top: 70px;
+    --bottom: calc(90px + env(safe-area-inset-bottom));
+  }
+  #wings {
+    min-width: 148dvh;
+  }
+  .loftBar button {
+    font-size: 12px;
+    padding: 7px 9px;
+  }
+  .loftBar .atticName {
+    font-size: 17px;
+    letter-spacing: 2px;
+    gap: 6px;
+    padding: 0;
+  }
+  .atticName svg {
+    width: 18px;
+  }
+  .shelfBar {
+    width: 96%;
+    max-width: 480px;
+    justify-content: space-evenly;
+    bottom: calc(14px + env(safe-area-inset-bottom));
+    gap: 0;
+  }
+  .shelfBar button {
+    flex: 1;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 12px;
+    padding: 7px 0 5px;
+    letter-spacing: 0;
+  }
+  .loftPane {
+    width: 92vw;
+  }
+  .station-album {
+    min-width: 0;
+  }
+  .printGrid {
+    gap: 12px;
+  }
+  .instant {
+    padding: 5px;
+  }
+  .instant > div + div {
+    gap: 5px;
+    font-size: 14px;
+    white-space: nowrap;
+  }
+  .instant em {
+    font-size: 11px;
+  }
+  .albumTop {
+    margin-top: 12px;
+    padding: 0;
+  }
+  .filmInfo {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 9px;
+  }
+  .filmInfo div {
+    width: 100%;
+  }
+  .projection {
+    width: 94vw;
+  }
+  .loftPane h2 {
+    font-size: 25px;
+  }
+}
+@media (max-height: 540px) {
+  #loft {
+    --top: 50px;
+    --bottom: 62px;
+  }
+  .shelfBar {
+    bottom: 5px;
+    padding: 3px;
+  }
+  .shelfBar button {
+    flex-direction: row;
+    padding: 7px 9px;
+    font-size: 13px;
+  }
+  .shelfBar svg {
+    width: 16px;
+  }
+  .loftBar button {
+    padding: 6px 10px;
+  }
+  .projection {
+    width: min(78vw, calc(150dvh - 90px));
+  }
+  .filmInfo {
+    position: absolute;
+    right: 1%;
+    top: 32%;
+    flex-direction: column;
+  }
+  .filmInfo div {
+    display: none;
+  }
+  .filmTop {
+    padding-bottom: 0;
+  }
+  #spaceClose {
+    top: 8px;
+    right: 8px;
+  }
+}
+/* The photo mat, ledger, screen and cloth binding use the same room light. */
+body:has(#loft) #readingSky {
+  visibility: hidden;
+}
+body.at-desk #loft {
+  pointer-events: none;
+}
+.loftPane button:focus-visible {
+  outline-color: #c7772e;
+}
+.aboutLetter,
+.novelShelf,
+.lab {
+  display: grid;
+  grid-template-columns: 40% 1fr;
+  align-items: center;
+}
+.aboutLetter {
+  background: linear-gradient(105deg, #fff9e9, #f3e2be);
+}
+.portraitPanel {
+  position: relative;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  background: repeating-linear-gradient(0deg, #fff1 0 2px, transparent 2px 5px), #657664;
+}
+.portraitMat {
+  width: 79%;
+  padding: 12px 12px 6px;
+  rotate: -5deg;
+  background: #fff8e8;
+  box-shadow: 0 6px 16px #2f261b52;
+}
+.portraitMat:before {
+  content: "";
+  position: absolute;
+  top: -9px;
+  left: 29%;
+  width: 44%;
+  height: 24px;
+  background: #e7c18c9c;
+  rotate: 6deg;
+}
+.loftPortrait {
+  aspect-ratio: 1.13;
+  background: var(--loft) 13.06% 31.75% / 870% auto;
+}
+.signature {
+  text-align: center;
+  font: italic 21px Georgia;
+  color: #514536;
+  padding: 9px 0 2px;
+}
+.seal {
+  position: absolute;
+  bottom: 9%;
+  right: 6%;
+  font: 700 16px SimSun;
+  background: #9b3e28;
+  color: #fff1cc;
+  border: 3px double #ffdfa4;
+  padding: 5px 7px;
+  border-radius: 5px;
+  rotate: 7deg;
+}
+.letter,
+.novelIndex {
+  padding: clamp(30px, 3vw, 50px);
+}
+.letter h2 {
+  font-size: clamp(22px, 2vw, 29px);
+}
+.letter p,
+.novelIndex p {
+  font: 17px/1.95 var(--serif);
+  margin: 14px 0;
+  letter-spacing: 0.025em;
+}
+.letterLinks {
+  display: flex;
+  gap: 22px;
+  font-size: 14px;
+  margin-top: 16px;
+}
+.letterLinks button,
+.linkInk {
+  color: var(--rust);
+  border-bottom: 1px solid #ac5b4155;
+  padding: 4px 0;
+}
+.letterLinks button:hover,
+.linkInk:hover {
+  border-color: currentColor;
+}
+.station-life {
+  width: min(688px, 88vw);
+  background:
+    radial-gradient(circle at center, #c99c631d 1px, transparent 1.5px) 0 0/10px 10px,
+    #fef3d8;
+}
+.diaryPanel,
+.workbench {
+  padding: clamp(25px, 3vw, 45px);
+}
+.diaryLine {
+  margin-top: 14px;
+  position: relative;
+}
+.diaryLine:before {
+  content: "";
+  position: absolute;
+  top: 16%;
+  bottom: 16%;
+  left: 67px;
+  width: 1px;
+  background: #b7846066;
+}
+.diaryLine button {
+  display: grid;
+  width: 100%;
+  grid-template-columns: 46px 10px 1fr 23%;
+  align-items: center;
+  gap: 17px;
+  text-align: left;
+  padding: 15px 0;
+  position: relative;
+}
+.diaryLine time {
+  font: 30px Georgia;
+  text-align: center;
+  color: #954826;
+}
+.diaryLine time small {
+  display: block;
+  font: 11px Consolas;
+  letter-spacing: 2px;
+}
+.diaryLine i {
+  width: 10px;
+  height: 10px;
+  background: #b66239;
+  border: 2px solid var(--parch);
+  outline: 1px solid #ad7559;
+  rotate: 45deg;
+}
+.diaryLine .exposure {
+  rotate: 2deg;
+  outline: 4px solid #fffaf0;
+  box-shadow: 1px 5px 10px 4px #67311a32;
+  transition: transform 0.3s;
+}
+.diaryLine button:nth-child(even) .exposure {
+  rotate: -3deg;
+}
+.diaryLine button:hover .exposure {
+  transform: translateY(-4px);
+}
+.entryCopy small {
+  font-size: 12px;
+  color: #965437;
+}
+.entryCopy h3 {
+  font: 700 19px/1.65 var(--serif);
+}
+.entryCopy p {
+  font-size: 13px;
+  color: #715d49;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.diaryLine button:hover h3 {
+  color: #a14d28;
+}
+.station-work {
+  color: #fffaec;
+  background: linear-gradient(120deg, #18303b, #142231);
+  border: 1px solid #fceaca6b;
+}
+.station-work #spaceClose,
+.station-shelf #spaceClose {
+  color: #fff;
+  background: #fff1;
+}
+.workbench .overline,
+.novelIndex .overline {
+  color: var(--warm);
+}
+.demos {
+  display: flex;
+  gap: 22px;
+  border-bottom: 1px solid #a5c4de50;
+  margin: 13px 0 22px;
+}
+.demos button {
+  padding: 10px 1px;
+  color: #c3d9dd;
+  font-size: 14px;
+  border-bottom: 2px solid transparent;
+}
+.demos button[aria-pressed="true"] {
+  color: var(--warm);
+  border-color: var(--warm);
+}
+.lab {
+  grid-template-columns: 56% 1fr;
+  gap: 26px;
+}
+#tinyWorld,
+.bookModel {
+  width: 100%;
+  display: block;
+  aspect-ratio: 344/192;
+  box-shadow:
+    0 0 0 4px #0b1925,
+    0 0 0 5px #b3c6dc40;
+  border-radius: 4px;
+}
+.dialRow {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  margin-top: 17px;
+  color: #fbdeb1;
+  font-size: 14px;
+}
+.dialRow label,
+.dialRow output {
+  white-space: nowrap;
+}
+.dialRow output {
+  min-width: 46px;
+  font: 15px Consolas;
+  text-align: right;
+}
+#tune {
+  padding: 0;
+  margin: 0;
+  width: 0;
+  flex: 1;
+  accent-color: #ffcc81;
+  cursor: pointer;
+}
+.projectInfo h3 {
+  font: 700 22px/1.7 var(--serif);
+}
+.projectInfo small {
+  color: #83d4c8;
+  font: 13px Consolas;
+}
+.projectInfo p {
+  font-size: 14px;
+  line-height: 1.8;
+  color: #c6d4dd;
+  margin: 7px 0;
+}
+.projectInfo .linkInk {
+  font-size: 14px;
+  color: var(--warm);
+  border-color: #ffde9d60;
+  margin-top: 8px;
+}
+.lab .bookModel {
+  background: var(--table-art) center/100% 100%;
+  display: flex;
+  padding: 13% 18% 7%;
+}
+.bookModel > div {
+  background: #fff1d3;
+  width: 50%;
+  color: #81472d;
+  padding: 7% 5%;
+  box-shadow:
+    inset -5px 0 8px #42180023,
+    0 3px 3px #4629008a;
+  font: bold clamp(10px, 1vw, 14px) SimSun;
+}
+.bookModel > div + div {
+  background: #f5e5c8;
+  box-shadow: inset 5px 0 8px #42180023;
+}
+.bookModel span {
+  display: block;
+  width: 95%;
+  height: 2px;
+  background: #ad8a6b64;
+  margin: 12% 0;
+}
+.station-shelf {
+  background: radial-gradient(ellipse at 20% 48%, #314877, #1a233d 56%, #13172c);
+  color: #f8eed8;
+  border: 1px solid #cdb49180;
+}
+.novelShelf {
+  padding: clamp(30px, 3.7vw, 62px);
+  gap: clamp(30px, 4vw, 60px);
+  grid-template-columns: 39% 1fr;
+}
+.novelIndex {
+  padding: 0;
+}
+.novelIndex h2 {
+  font-size: clamp(24px, 2.3vw, 31px);
+}
+.novelIndex p {
+  font-size: 15px;
+  line-height: 1.85;
+  color: #d1d9ed;
+}
+.bookJacket {
+  padding: 6px 6px 6px 13px;
+  border: 1px solid #fcd68d6e;
+  position: relative;
+  border-radius: 7px 4px 4px 7px;
+  background: linear-gradient(90deg, #556897, #0d1833 4%, #2e4776 7%, #162542 9%, #182741);
+  box-shadow:
+    4px 2px #bfaa85,
+    6px 4px #16203e,
+    12px 16px 19px #040a1c96;
+  transform: perspective(900px) rotateY(8deg) rotateZ(-3deg);
+}
+.bookJacket > div {
+  border: 1px solid #eacc8f9c;
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 0.69;
+  background: #111d39;
+}
+.coverArt {
+  position: absolute;
+  bottom: 0;
+  inset-inline: 0;
+  height: 65%;
+  background:
+    linear-gradient(#111d39, transparent 25%, transparent 80%, #0a1432),
+    var(--prints) 86% bottom/350% 203%;
+}
+.coverTitle {
+  position: relative;
+  padding-top: 13%;
+  font: bold clamp(21px, 2.05vw, 30px)/1.55 var(--serif);
+  text-align: center;
+  letter-spacing: 0.17em;
+  color: #ffe7a8;
+  text-shadow: 0 2px 3px #1e1b41;
+}
+.coverAuthor {
+  position: absolute;
+  bottom: 4%;
+  left: 0;
+  width: 100%;
+  font: 12px var(--serif);
+  letter-spacing: 2px;
+  text-align: center;
+  text-shadow: 0 1px 4px black;
+}
+.startSeries {
+  background: #f7dba6;
+  color: #492c25;
+  border-radius: 5px;
+  font-weight: 600;
+  font-size: 14px;
+  padding: 9px 13px;
+}
+.startSeries span {
+  font-weight: 400;
+  font-size: 12px;
+  margin: 0 7px;
+}
+.startSeries:hover {
+  background: #ffeec3;
+}
+.volumes {
+  margin-top: 17px;
+}
+.volumes button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 0;
+  width: 100%;
+  border-top: 1px solid #ffefcf32;
+  font-size: 14px;
+}
+.volumes button:hover {
+  color: var(--warm);
+}
+.volumes b {
+  font-weight: 500;
+}
+.volumes span {
+  width: 44px;
+  color: #f1d9a6;
+  text-align: left;
+  font-size: 13px;
+}
+.volumes i {
+  color: #eb956a;
+  font-size: 10px;
+}
+.volumes time {
+  margin-left: auto;
+  color: #abb8d8;
+  font: 14px Consolas;
+}
+@media (max-width: 760px) {
+  .aboutLetter,
+  .lab,
+  .novelShelf {
+    display: block;
+  }
+  .portraitPanel {
+    height: 145px;
+    background: var(--loft) center 37% / cover;
+  }
+  .portraitMat {
+    width: 134px;
+    padding: 5px;
+  }
+  .signature {
+    font-size: 15px;
+    padding: 4px 0 0;
+  }
+  .seal {
+    right: 22%;
+    font-size: 11px;
+  }
+  .letter {
+    padding: 23px 26px;
+  }
+  .letter p {
+    font-size: 16px;
+    margin: 10px 0;
+  }
+  .diaryLine .exposure {
+    width: 100%;
+    aspect-ratio: 1;
+    background-size: auto 202%;
+  }
+  .diaryLine {
+    margin-top: 8px;
+  }
+  .diaryLine:before {
+    left: 41px;
+  }
+  .diaryLine button {
+    grid-template-columns: 28px 8px 1fr 19%;
+    gap: 9px;
+  }
+  .diaryLine time {
+    font-size: 22px;
+  }
+  .diaryLine time small {
+    font-size: 10px;
+    letter-spacing: 1px;
+  }
+  .diaryLine i {
+    width: 8px;
+    height: 8px;
+  }
+  .entryCopy p {
+    font-size: 12px;
+  }
+  .entryCopy h3 {
+    font-size: 16px;
+  }
+  .projectInfo {
+    margin-top: 14px;
+  }
+  .projectInfo h3 {
+    font-size: 19px;
+    display: inline;
+    margin-left: 10px;
+  }
+  .projectInfo .linkInk {
+    margin-top: 0;
+  }
+  .demos {
+    gap: 4px;
+    justify-content: space-between;
+    margin: 6px 0 15px;
+  }
+  .demos button {
+    font-size: 13px;
+  }
+  .novelShelf {
+    padding: 26px;
+  }
+  .bookJacket {
+    width: 128px;
+    margin: 0 auto 20px;
+  }
+  .coverTitle {
+    font-size: 16px;
+  }
+  .coverAuthor {
+    font-size: 9px;
+  }
+  .novelIndex p {
+    margin: 8px 0 14px;
+    font-size: 14px;
+  }
+  .volumes {
+    margin-top: 13px;
+  }
+  .volumes button {
+    gap: 7px;
+    padding: 9px 0;
+  }
+  .volumes time {
+    font-size: 12px;
+  }
+  #spaceClose {
+    top: 8px;
+    right: 9px;
+    background: #26182ad9;
+    color: white;
+  }
+}
+@media (max-width: 390px) {
+  .albumTop {
+    margin-top: 18px;
+  }
+  .albumTop h2 {
+    font-size: 21px;
+  }
+  .instant > div + div {
+    font-size: 12px;
+    gap: 3px;
+  }
+  .novelShelf {
+    padding: 20px;
+  }
+  .volumes button {
+    font-size: 13px;
+  }
+  .workbench,
+  .diaryPanel {
+    padding: 21px 17px;
+  }
+}
+
+#loft .highSky {
+  position: absolute;
+  left: 39%;
+  top: 20%;
+  width: 22%;
+  height: 8.5%;
+  pointer-events: none;
+  mask-image: linear-gradient(black 0 84%, transparent);
+}
+.highSky span {
+  position: absolute;
+  width: 7%;
+  aspect-ratio: 1;
+  top: 13%;
+  border-radius: 50%;
+  background: #fff3cc;
+  box-shadow: 0 0 16px #ffdb9eab;
+}
+.highSky i {
+  position: absolute;
+  width: 2px;
+  height: 2px;
+  background: #fffae4;
+  box-shadow: 0 0 5px white;
+  animation: ember 2.3s ease-in-out infinite alternate;
+}
+.dragCue {
+  display: none;
+}
+#loft .loftBar button {
+  white-space: nowrap;
+}
+#loft .shelfBar button:focus-visible {
+  outline-offset: -1px;
+}
+@media (min-aspect-ratio: 7/5) {
+  #wings {
+    transition:
+      filter 0.38s,
+      transform 0.65s cubic-bezier(0.25, 0.62, 0.28, 1);
+  }
+  .occupied #wings {
+    transform: scale(1.14);
+  }
+  .occupied #panorama {
+    overflow: hidden;
+  }
+}
+@media (max-aspect-ratio: 7/5) {
+  .dragCue {
+    display: block;
+    position: absolute;
+    bottom: var(--bottom);
+    width: 100%;
+    text-align: center;
+    font-size: 12px;
+    text-shadow:
+      0 1px 4px #240f14,
+      0 1px 8px black;
+    pointer-events: none;
+    animation: cueFade 5s both;
+  }
+  @keyframes cueFade {
+    0%,
+    100% {
+      opacity: 0;
+    }
+    25%,
+    76% {
+      opacity: 1;
+    }
+  }
+}
+@media (max-width: 760px) {
+  #nav button i {
+    display: none;
+  }
+  #nav.open {
+    gap: 4px 18px;
+    grid-template-columns: repeat(3, 48px);
+  }
+  #nav button {
+    font-size: 15px;
+  }
+}
+@media (max-width: 390px) and (orientation: portrait) {
+  #categories .cat {
+    width: 12.5vw;
+  }
+  #loft .atticName {
+    font-size: 15px;
+  }
+  .loftBar button {
+    padding: 6px;
+    font-size: 11px;
+  }
+}
+@media (max-width: 345px) {
+  .atticName i {
+    display: none;
+  }
+  .shelfBar button {
+    font-size: 11px;
+  }
+}
+@media (min-aspect-ratio: 21/9) {
+  #wings {
+    width: 100%;
+    height: 100%;
+  }
+}

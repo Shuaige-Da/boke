@@ -1,0 +1,24 @@
+<section v-if="!desk&&deskRules.length" class="sectionRules" aria-label="栏目权限">
+ <div class="ruleHeading">
+  <b>开放权限</b>
+  <small>选择后自动保存</small>
+  <button v-if="deskGroups.length" @click="showRules=!showRules" :aria-expanded="showRules">分组权限 {{showRules?'−':'＋'}}</button>
+ </div>
+ <div class="ruleGrid">
+  <label v-for="k in deskRules" :key="k">{{names[k]}}
+   <select :aria-label="names[k]" :value="prefs.features[k]" :class="{allowed:prefs.features[k]==='public'}" @change="saveRule('features',k,$event)">
+    <option value="public">开放</option><option value="owner">仅房主</option><option value="off">关闭</option>
+   </select>
+  </label>
+ </div>
+ <div v-if="showRules" class="ruleGrid groupRules">
+  <label v-for="k in deskGroups" :key="k">{{names[k.split(':')[0]]}} / {{k.slice(k.indexOf(':')+1)}}
+   <select :aria-label="'分组 '+k" :value="prefs.groups[k]||'public'" @change="saveRule('groups',k,$event)">
+    <option value="public">开放</option><option value="owner">仅房主</option><option value="off">关闭</option>
+   </select>
+  </label>
+ </div>
+ <small v-if="locker==='album'&&prefs.features.loft!=='public'">阁楼尚未开放。请先在站点设置开放阁楼。</small>
+ <small v-if="locker==='posts'&&prefs.features.life==='public'&&prefs.features.loft!=='public'">生活记录还需在站点设置开放阁楼。</small>
+</section>
+<p v-if="!desk&&locker==='study'" class="asideNote">学习资料固定为房主私有。按课程分组，用排序数字安排章节。</p>

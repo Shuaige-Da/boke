@@ -1,0 +1,22 @@
+<div class="splitWriting" ref="split" :class="{stacked,expanded:expandedPane}" :style="{'--division':splitRatio+'%'}">
+ <div class="writingPane" v-show="expandedPane!=='preview'">
+  <div class="paneHead"><b>正文</b><small>Markdown</small><button type="button" class="paneZoom" @click="zoomPane('edit')" :title="expandedPane?'恢复双栏':'放大编辑'" :aria-label="expandedPane?'恢复双栏':'放大编辑'" v-html="icon(expandedPane?'restore':'view')"></button></div>
+  <textarea ref="source" @scroll="followSource" v-model="edit.body" aria-label="文章正文" maxlength="500000" placeholder="写下第一行文字…" spellcheck="false"></textarea>
+ </div>
+ <div v-show="!expandedPane" role="separator" class="paneDivider" tabindex="0" aria-label="调整编辑与预览比例" aria-valuemin="20" aria-valuemax="80" :aria-valuenow="splitRatio" :aria-orientation="stacked?'horizontal':'vertical'" title="拖动调整大小，双击平分" @keydown="splitKeys" @pointerdown.prevent="startSplit" @pointermove="dragSplit" @dblclick="adjustSplit(50)"></div>
+ <div class="writingPane readingPane" v-show="expandedPane!=='edit'">
+  <div class="paneHead"><b>实时预览</b><button type="button" class="paneZoom" @click="zoomPane('preview')" :title="expandedPane?'恢复双栏':'放大预览'" :aria-label="expandedPane?'恢复双栏':'放大预览'" v-html="icon(expandedPane?'restore':'view')"></button></div>
+  <div class="markdown ownerPreview" ref="livePreview" aria-label="正文预览" tabindex="0">
+   <h1 v-if="edit.title">{{edit.title}}</h1>
+   <p v-if="!edit.body" class="previewEmpty">正文将实时显示在这里。</p>
+   <p v-else-if="previewError">{{previewError}} <button @click="schedulePreview">重试</button></p>
+   <template v-else-if="legacyBlocks"><template v-for="block in legacyBlocks">
+    <h2 v-if="block.head">{{block.head}}</h2>
+    <pre v-if="block.kind==='code'">{{block.text}}</pre>
+    <figure v-else-if="block.kind==='image'"><img :src="picture(block.image)" :alt="block.text"><figcaption>{{block.text}}</figcaption></figure>
+    <p v-else class="replyText">{{block.text}}</p>
+   </template></template>
+   <div v-else v-html="renderedBody"></div>
+  </div>
+ </div>
+</div>

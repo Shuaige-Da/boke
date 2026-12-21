@@ -1,0 +1,22 @@
+<div v-if="category===5" class="lakeChat">
+ <div ref="lakeFeed" class="talkFeed" role="log" aria-label="小助手对话">
+  <div v-if="!lakeChat.length" class="chatWelcome">
+   <i v-html="icon('bot')"></i>
+   <h3>你好，欢迎来到湖边。</h3>
+   <p>{{site.assistantMode==='local'?'想读点什么，或是有个问题想聊聊？':'我可以帮你查找公开文章和站内入口。'}}</p>
+   <div class="suggestions"><button v-for="hint in lakePrompts" @click="askLake(hint)">{{hint}} ↗</button></div>
+  </div>
+  <div v-for="m in lakeChat" class="bubble" :class="{mine:m.role==='user'}">
+   <small>{{m.role==='user'?'你':'润万物'}}</small>
+   <div class="replyMarkdown markdown" v-if="m.html" v-html="m.html"></div><p v-else>{{m.content}}</p>
+   <div v-if="m.sources?.length" class="references"><button v-for="source in m.sources" @click="readSource(source)">{{source.title}} ↗</button></div>
+  </div>
+  <small class="thinking" v-if="lakeBusy">正在整理回答…</small>
+ </div>
+ <div v-if="lakeError" class="chatWarning" role="alert">{{lakeError}}</div>
+ <form class="composer" @submit.prevent="askLake()">
+  <textarea ref="lakeInput" rows="2" aria-label="向润万物提问" v-model="lakeText" maxlength="600" :placeholder="narrow?'问问润万物…':'问问润万物…　Shift + Enter 换行'"  @keydown.enter.exact="!$event.isComposing&&($event.preventDefault(),askLake())" :disabled="lakeBusy"></textarea>
+  <button :disabled="!lakeText.trim()||lakeBusy">发送 ↑</button>
+ </form>
+ <div class="talkFoot"><small>{{site.assistantMode==='local'?'本地 AI · 回答仅供参考':'站内检索'}}　·　对话仅在当前页面保留</small><button v-if="lakeChat.length||lakeError" @click="clearLake">清空对话</button></div>
+</div>
