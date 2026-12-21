@@ -26,9 +26,11 @@ location / {
     client_max_body_size 2m;
     location ^~ /api/admin/upload/ {
         client_max_body_size 257m;
+        proxy_pass http://127.0.0.1:8731;
     }
     location = /api/admin/import {
         client_max_body_size 4m;
+        proxy_pass http://127.0.0.1:8731;
     }
     proxy_pass http://127.0.0.1:8731;
     proxy_http_version 1.1;
