@@ -33,25 +33,28 @@
    <small>{{fileJob.done}} / {{fileJob.total}} 片 · {{fileBytes(fileJob.size)}}<template v-if="fileQueue.length"> · 另有 {{fileQueue.length}} 个排队</template></small>
   </div>
   <div class="fileLine fileHeader">
-   <strong>我的文件 <small>{{storageInfo.files.length}}</small></strong>
+   <strong>我的文件 <small>{{storageInfo.files.length}}</small><span v-if="!fileSyncError && !storageInfo.scanErrors">每 5 秒同步</span></strong>
    <input type="search" aria-label="搜索文件名" placeholder="搜索文件名" v-model="fileQuery">
    <button @click="runTask(loadFiles)">刷新</button>
   </div>
+  <p v-if="fileSyncError" role="alert">同步失败，当前显示上次的列表，稍后自动重试。</p>
+  <p v-else-if="storageInfo.scanErrors" role="alert">部分目录或文件无法读取，请检查服务器权限。</p>
   <div v-for="x in fileRows" :key="x.id" class="fileEntry">
    <div class="fileName">
-    <strong>{{x.name}}</strong>
-    <small>{{fileBytes(x.size)}} · {{new Date(x.created.replace(' ','T')+'Z').toLocaleString('zh-CN')}}
+    <strong>{{x.relative || x.name}}</strong>
+    <small>{{x.external?'服务器文件':'后台上传'}} · {{fileBytes(x.size)}} · {{new Date(x.created.replace(' ','T')+'Z').toLocaleString('zh-CN')}}
      <span v-if="x.received!==x.parts"> · 已传 {{x.received}} / {{x.parts}} 片</span>
     </small>
     <details>
      <summary>查看服务器完整路径</summary>
      <code>{{x.path}}</code>
      <button @click="copyServerPath(x.path)">复制路径</button>
-     <small>服务器用唯一编号存储，下载时恢复原文件名。</small>
+     <small v-if="!x.external">服务器用唯一编号存储，下载时恢复原文件名。</small>
     </details>
    </div>
    <div class="fileActions">
-    <template v-if="x.received===x.parts">
+    <small v-if="x.readable===false">服务账号无读取权限</small>
+    <template v-else-if="x.received===x.parts">
      <button v-if="parallelSave" :disabled="!!fileJob" @click="chooseDownload(x)">并行下载</button>
      <a :href="'/api/admin/files/'+x.id+'/download'" :download="x.name">{{parallelSave?'普通下载':'下载'}}</a>
     </template>

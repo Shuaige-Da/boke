@@ -1,6 +1,7 @@
-"""房主文件库。私有目录中的文件只按随机 ID 访问，完整接收后才能下载。"""
+"""房主文件库。合并后台上传记录和服务器目录中的独立文件。"""
 
 import hashlib
+import os
 import re
 import shutil
 import uuid
@@ -8,12 +9,12 @@ from typing import Annotated
 
 from fastapi import APIRouter, HTTPException, Request
 from fastapi.concurrency import run_in_threadpool
-from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 from starlette.requests import ClientDisconnect
 
 from ..database import DB
 from .auth import Admin
+from .file_scan import CheckedDownload, disk_file, regular, scan, unlink_disk_file
 
 router = APIRouter(prefix="/api/admin/files", tags=["文件管理"])
 PART = 1024 * 1024
@@ -41,6 +42,8 @@ class Upload(BaseModel):
 
 def directory(request):
     path = request.app.state.database.parent.resolve() / "files"
+    if path.is_symlink() or path.is_junction():
+        raise HTTPException(409, "文件库目录不能是链接")
     path.mkdir(mode=0o700, exist_ok=True)
     return path
 
@@ -63,12 +66,46 @@ def lookup(db, file_id):
     return row
 
 
-@router.get("")
-def inventory(request: Request, db: DB, admin: Admin):
-    path = directory(request)
+def scan_library(request, db, path):
     rows = db.execute(
         "SELECT id,name,size,parts,received,created FROM private_files ORDER BY rowid DESC"
     )
+    uploads = {r["id"]: dict(r) for r in rows}
+    files, index, errors = scan(path, uploads, PART)
+    request.app.state.disk_files = index
+    # 仅删除已确认从磁盘消失的上传记录。扫描异常时不清理，避免误丢续传进度。
+    if not errors:
+        for key in uploads.keys() - {f["id"] for f in files}:
+            try:
+                (path / key).lstat()
+            except FileNotFoundError:
+                db.execute("DELETE FROM private_files WHERE id=?", (key,))
+            except OSError:
+                errors += 1
+    return files, errors
+
+
+def external_file(request, db, file_id):
+    root = directory(request)
+    index = getattr(request.app.state, "disk_files", None)
+    if index is None:
+        scan_library(request, db, root)
+        index = request.app.state.disk_files
+    path, info = disk_file(root, index, file_id)
+    if (
+        path.parent == root
+        and db.execute(
+            "SELECT 1 FROM private_files WHERE id=?", (path.name,)
+        ).fetchone()
+    ):
+        raise HTTPException(409, "文件正在由上传任务管理，请刷新列表")
+    return path, info
+
+
+@router.get("")
+def inventory(request: Request, db: DB, admin: Admin):
+    path = directory(request)
+    files, errors = scan_library(request, db, path)
     return dict(
         directory=str(path),
         free=shutil.disk_usage(path).free,
@@ -76,7 +113,8 @@ def inventory(request: Request, db: DB, admin: Admin):
         maxLimit=MAX_MB,
         chunkSize=PART,
         extensions=EXTENSIONS,
-        files=[dict(r, path=str(path / r["id"])) for r in rows],
+        files=files,
+        scanErrors=errors,
     )
 
 
@@ -108,10 +146,15 @@ def begin(data: Upload, request: Request, db: DB, admin: Admin):
         (name, fingerprint),
     ).fetchone()
     if row:
-        path = root / row["id"]
+        try:
+            existing = (root / row["id"]).lstat()
+        except FileNotFoundError:
+            db.execute("DELETE FROM private_files WHERE id=?", (row["id"],))
+            row = None
+    if row:
         if (
-            not path.is_file()
-            or path.stat().st_size != row["size"]
+            not regular(existing)
+            or existing.st_size != row["size"]
             or row["size"] != data.size
         ):
             raise HTTPException(409, "文件大小异常，请移除旧记录后重传")
@@ -158,7 +201,13 @@ def store_part(db, root, file_id, number, body):
 
     # 每个线程独立打开文件，写入互不重叠的区间。关文件后才提交进度。
     try:
-        with (root / row["id"]).open("r+b") as out:
+        path = root / row["id"]
+        info = path.lstat()
+        if not regular(info) or info.st_size != row["size"]:
+            raise HTTPException(409, "上传位置已变更")
+        with path.open("r+b") as out:
+            if not os.path.samestat(info, os.fstat(out.fileno())):
+                raise HTTPException(409, "上传位置已变更")
             out.seek(number * PART)
             out.write(body)
     except OSError as exc:
@@ -194,7 +243,22 @@ async def upload_part(
 
 
 @router.get("/{file_id}/hashes")
-def manifest(file_id: str, db: DB, admin: Admin):
+def manifest(file_id: str, request: Request, db: DB, admin: Admin):
+    if file_id.startswith("disk-"):
+        path, info = external_file(request, db, file_id)
+        # 普通扫描只读取元数据。选择并行下载后才按分片计算校验值。
+        try:
+            with path.open("rb") as src:
+                if not os.path.samestat(info, os.fstat(src.fileno())):
+                    raise HTTPException(409, "文件已变更")
+                hashes = [
+                    hashlib.sha256(block).hexdigest()
+                    for block in iter(lambda: src.read(PART), b"")
+                ]
+        except OSError:
+            raise HTTPException(403, "无法读取服务器文件，请检查权限") from None
+        external_file(request, db, file_id)
+        return hashes
     lookup(db, file_id)
     return [
         r[0]
@@ -207,19 +271,39 @@ def manifest(file_id: str, db: DB, admin: Admin):
 @router.head("/{file_id}/download", include_in_schema=False)
 @router.get("/{file_id}/download")
 def download(file_id: str, request: Request, db: DB, admin: Admin):
-    row = lookup(db, file_id)
-    if row["received"] != row["parts"]:
-        raise HTTPException(409, "文件尚未上传完成")
-    path = directory(request) / row["id"]
-    if not path.is_file() or path.stat().st_size != row["size"]:
-        raise HTTPException(404, "存储文件缺失或大小异常")
-    return FileResponse(
-        path, filename=row["name"], media_type="application/octet-stream"
+    if file_id.startswith("disk-"):
+        path, info = external_file(request, db, file_id)
+        if not os.access(path, os.R_OK):
+            raise HTTPException(403, "博客服务没有此文件的读取权限")
+        name = path.name
+    else:
+        row = lookup(db, file_id)
+        if row["received"] != row["parts"]:
+            raise HTTPException(409, "文件尚未上传完成")
+        path = directory(request) / row["id"]
+        name = row["name"]
+        try:
+            info = path.lstat()
+        except OSError:
+            raise HTTPException(404, "存储文件缺失") from None
+        if not regular(info) or info.st_size != row["size"]:
+            raise HTTPException(404, "存储文件类型或大小异常")
+    return CheckedDownload(
+        path, filename=name, media_type="application/octet-stream", stat_result=info
     )
 
 
 @router.delete("/{file_id}")
 def remove(file_id: str, request: Request, db: DB, admin: Admin):
+    if file_id.startswith("disk-"):
+        path, info = external_file(request, db, file_id)
+        try:
+            unlink_disk_file(path, info)
+        except OSError:
+            raise HTTPException(
+                409, "无法删除服务器文件，请检查目录权限或刷新列表"
+            ) from None
+        return {"ok": True}
     db.execute("BEGIN IMMEDIATE")
     row = lookup(db, file_id)
     db.execute("DELETE FROM private_files WHERE id=?", (file_id,))

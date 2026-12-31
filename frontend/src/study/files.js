@@ -4,6 +4,7 @@ const fileState = () => ({
     ? "本地预览 · " + location.host
     : location.host,
   storageInfo: null,
+  fileSyncError: false,
   fileLimit: 500,
   fileJob: null,
   fileQueue: [],
@@ -128,10 +129,30 @@ async function saveFile(job, chunkSize) {
 }
 
 const fileDesk = {
+  watch: {
+    filePanelOpen(open) {
+      clearInterval(this._scanTimer);
+      if (open) {
+        this._scanTimer = setInterval(this.syncFiles, 5000);
+        document.addEventListener("visibilitychange", this.syncFiles);
+      } else {
+        document.removeEventListener("visibilitychange", this.syncFiles);
+      }
+    },
+  },
+  beforeUnmount() {
+    clearInterval(this._scanTimer);
+    document.removeEventListener("visibilitychange", this.syncFiles);
+  },
   computed: {
+    filePanelOpen() {
+      return this.signed && this.stage === "admin" && this.deskVisible && this.locker === "files";
+    },
     fileRows() {
       const query = this.fileQuery.trim().toLowerCase();
-      return (this.storageInfo?.files || []).filter((x) => x.name.toLowerCase().includes(query));
+      return (this.storageInfo?.files || []).filter((x) =>
+        (x.relative || x.name).toLowerCase().includes(query),
+      );
     },
     fileTypes() {
       return this.storageInfo?.extensions.map((ext) => "." + ext).join(",");
@@ -151,11 +172,26 @@ const fileDesk = {
       const k = Math.min(3, Math.floor(Math.log2(n) / 10));
       return Number((n / 1024 ** k).toFixed(2)) + " " + ["B", "KB", "MB", "GB"][k];
     },
+    async syncFiles() {
+      if (!this.filePanelOpen || document.hidden || this.busy || this._scanning) return;
+      this._scanning = true;
+      try {
+        await this.loadFiles();
+      } catch (error) {
+        if (error.status === 401) this.studyError(error);
+        else this.fileSyncError = true;
+      } finally {
+        this._scanning = false;
+      }
+    },
     async loadFiles() {
+      const request = (this._listRequest = Symbol());
       const info = await api(filePath);
-      if (!this.signed) return;
+      if (!this.signed || this._listRequest !== request) return;
+      this.fileSyncError = false;
+      if (!this.storageInfo || this.fileLimit === this.storageInfo.limit)
+        this.fileLimit = info.limit;
       this.storageInfo = info;
-      this.fileLimit = info.limit;
     },
     setFileLimit() {
       this.runTask(async () => {
@@ -251,7 +287,8 @@ const fileDesk = {
       this.studyAlert = "已退出传输，已保存的分片可继续使用";
     },
     deleteFile(item) {
-      if (!confirm("永久删除「" + item.name + "」及其分片？此操作无法撤销。")) return;
+      if (!confirm("将从服务器永久删除「" + (item.relative || item.name) + "」？此操作无法撤销。"))
+        return;
       this.runTask(async () => {
         await api(filePath + "/" + item.id, "DELETE");
         await this.loadFiles();

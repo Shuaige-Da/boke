@@ -95,6 +95,19 @@
 .fileHeader input {
   width: min(40%, 220px);
 }
+.fileHeader strong span {
+  display: inline-block;
+  color: #e1c7af;
+  margin-left: 10px;
+  font-size: 12px;
+  font-weight: normal;
+}
+@media (max-width: 540px) {
+  .fileHeader strong span {
+    display: block;
+    margin-left: 0;
+  }
+}
 .fileDesk .fileEntry {
   padding: 12px 0;
   border-bottom: 1px solid var(--fileEdge);

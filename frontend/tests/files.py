@@ -73,6 +73,31 @@ def audit(pw, folder):
 
     open_files()
     assert page.evaluate("blog.storageInfo.limit") == 500
+    # 直接写服务器目录，等待页面自动同步，不触发手动刷新。
+    subfolder = folder / "files" / "归档"
+    subfolder.mkdir()
+    external = subfolder / "直接放入.bin"
+    raw = os.urandom(2 * MB + 33)
+    external.write_bytes(raw)
+    page.get_by_text("归档/直接放入.bin", exact=True).wait_for(timeout=12000)
+    with page.expect_download() as download:
+        page.get_by_text("普通下载", exact=True).click()
+    assert download.value.suggested_filename == external.name
+    assert download.value.path().read_bytes() == raw
+    click("并行下载")
+    wait("!blog.fileJob && blog.studyAlert.includes('下载完成')")
+    received = page.evaluate("""async () => {
+        const bytes=await (await savedFile.getFile()).arrayBuffer();
+        return [...new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))].map(x=>x.toString(16).padStart(2,'0')).join('')
+    }""")
+    assert received == hashlib.sha256(raw).hexdigest()
+    shot("server-scan")
+    external.unlink()
+    wait("blog.storageInfo.files.length===0", 12000)
+    print(
+        "External file auto-scan, normal/parallel download and removal passed",
+        flush=True,
+    )
     assert "本地预览" in page.locator(".fileServer").inner_text()
     assert Path(page.locator(".fileServer code").inner_text()) == folder / "files"
     page.context.grant_permissions(["clipboard-read", "clipboard-write"])
@@ -81,6 +106,13 @@ def audit(pw, folder):
     assert Path(page.evaluate("navigator.clipboard.readText()")) == folder / "files"
     page.get_by_text("调整上限", exact=True).click()
     page.get_by_label("单个文件上限").fill("600")
+    (subfolder / "手动放入.txt").write_text("test", encoding="utf-8")
+    wait("blog.storageInfo.files.length===1", 12000)
+    assert page.get_by_label("单个文件上限").input_value() == "600"
+    page.once("dialog", lambda dialog: dialog.accept())
+    click("删除")
+    wait("!blog.busy && !blog.storageInfo.files.length")
+    assert not (subfolder / "手动放入.txt").exists()
     click("保存上限")
     wait("blog.storageInfo.limit===600 && !blog.busy")
     page.get_by_text("调整上限", exact=True).click()

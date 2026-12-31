@@ -247,6 +247,7 @@ const study = {
     },
     resetStudy() {
       this.pauseFile();
+      this._listRequest = null;
       clearTimeout(this._auto);
       this.signed = false;
       this.studyAlert = this.password = this.repeatPass = this.otp = "";
