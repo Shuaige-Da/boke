@@ -15,6 +15,7 @@ const newArticle = (category = 1) => ({
 const adminTabs = {
   posts: "文章",
   study: "学习资料",
+  files: "文件管理",
   album: "摄影相册",
   music: "背景音乐",
   links: "网站分享",
@@ -27,6 +28,8 @@ const adminTabs = {
   logs: "操作记录",
 };
 // 工具栏沿用首页的调色板和像素图标绘制方法。
+art.folder =
+  ".wwwww......./wyyyyywwwwww./wyyyyyyyyyyyw/wwwwwwwwwwwww/wyyyyyyyyyyyw/wyoooooooooyw/wyoooooooooyw/wyoooooooooyw/wwwwwwwwwwwww";
 art.preview =
   "....wwwww..../..wwbbbbbbw../.wbbwwwwwbbw./wbbw.ddd.wbbw/wbbw.ddw.wbbw/wbbw.ddd.wbbw/.wbbwwwwwbbw./..wwbbbbbbw../....wwwww....";
 art.gear =
@@ -40,6 +43,7 @@ art.clock =
 const ownerIcons = {
   posts: "book",
   study: "pen",
+  files: "folder",
   album: "camera",
   music: "music",
   links: "link",
@@ -62,6 +66,7 @@ const ruleSets = {
   site: ["loft", "about", "season", "time", "effects", "wind", "background", "fullscreen", "docs"],
 };
 const ownerState = () => ({
+  ...fileState(),
   archive: [],
   reviewNotes: [],
   ownerMail: [],
@@ -93,7 +98,7 @@ const ownerState = () => ({
   editKey: "",
 });
 const study = {
-  mixins: [writingDesk, mediaDesk, splitWriting, permissionDesk],
+  mixins: [writingDesk, mediaDesk, splitWriting, permissionDesk, fileDesk],
   components: {
     AccessChoice,
     GroupField: {
@@ -126,7 +131,7 @@ const study = {
     labels,
     adminTabs,
     ownerIcons,
-    leftTools: ["posts", "study", "album", "music", "links", "work", "review"],
+    leftTools: ["posts", "study", "files", "album", "music", "links", "work", "review"],
     rightTools: ["ai", "site", "trash", "backup", "logs"],
     names,
     seasonCodes,
@@ -241,6 +246,7 @@ const study = {
       };
     },
     resetStudy() {
+      this.pauseFile();
       clearTimeout(this._auto);
       this.signed = false;
       this.studyAlert = this.password = this.repeatPass = this.otp = "";
@@ -352,6 +358,7 @@ const study = {
       });
       await this.runTask(async () => {
         await this.loadStudy();
+        if (k === "files") await this.loadFiles();
         if (k === "backup") this.snapshots = await api("/admin/backups");
         if (k === "logs") this.activity = await api("/admin/logs");
       });
@@ -490,7 +497,7 @@ const study = {
   mounted() {
     window.addEventListener("resize", this.measureWire);
     window.addEventListener("beforeunload", (e) => {
-      if (this.dirty) {
+      if (this.dirty || this.fileJob?.running) {
         e.preventDefault();
         e.returnValue = "";
       }

@@ -20,6 +20,7 @@ components = {
     "SPLIT": "study/split",
     "RULES": "study/rules",
     "MEDIA": "study/media",
+    "FILES": "study/files",
     "SETTINGS": "study/settings",
     "INBOX": "study/inbox",
     "LOFT": "loft/loft",
@@ -38,6 +39,7 @@ styles = [
     "study/dashboard",
     "study/workspace",
     "study/permissions",
+    "study/files",
     "app/assistant",
 ]
 scripts = [
@@ -64,6 +66,7 @@ scripts = [
     "study/media",
     "app/choices",
     "study/permissions",
+    "study/files",
     "study/study",
     "app/ui",
 ]
@@ -100,7 +103,8 @@ tags += [
     '</head><body><div id="world" aria-hidden="true"></div>',
     read("study/fields.html"),
     html,
-    "<script>const assets=" + json.dumps(assets) + "</script>",
+    "<script>const assets=" + json.dumps(assets)
+    + ", fileWorkerURL=" + json.dumps(urls(["study/file-worker"], "js")[0]) + "</script>",
     '<script src="/vendor/pixi.js"></script>',
     '<script src="/vendor/vue.js"></script>',
 ]

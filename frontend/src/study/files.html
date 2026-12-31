@@ -1,0 +1,69 @@
+<section v-if="locker==='files'" class="fileDesk">
+ <template v-if="storageInfo">
+  <div class="fileDrop" @dragover.prevent @drop.prevent="queueFiles($event.dataTransfer.files)">
+   <i v-html="icon('folder')" aria-hidden="true"></i>
+   <div><strong>选择或拖入文件，支持多选</strong>
+    <small>支持 ZIP、RAR、7Z、PDF、Office、WPS 等 · 单个文件 ≤ {{storageInfo.limit}} MB</small>
+   </div>
+   <input hidden type="file" ref="fileInput" :accept="fileTypes" @change="queueFiles($event.target.files,resumeTarget)">
+   <button class="primary" @click="pickFiles()" :disabled="!!fileJob">选择文件</button>
+  </div>
+  <div class="filePlace">
+   <div class="fileServer">
+    <b>服务器存储位置</b><span>{{fileHost}}</span>
+    <button @click="copyServerPath(storageInfo.directory)">复制目录</button>
+    <code>{{storageInfo.directory}}</code>
+   </div>
+   <span>可用 {{fileBytes(storageInfo.free)}}</span>
+   <details>
+    <summary>调整上限</summary>
+    <form @submit.prevent="setFileLimit" class="bar">
+     <label>单个文件 <input type="number" required min="1" :max="storageInfo.maxLimit" v-model.number="fileLimit" aria-label="单个文件上限"> MB</label>
+     <button :disabled="!!fileJob">保存上限</button><small>1 – {{storageInfo.maxLimit}} MB</small>
+    </form>
+   </details>
+  </div>
+  <div v-if="fileJob" class="fileProgress">
+   <div class="fileLine">
+    <strong>{{fileJob.name}}</strong><span>{{fileJob.phase}} · {{fileJob.total?Math.floor(fileJob.done*100/fileJob.total):0}}%</span>
+    <button v-if="fileJob.running" @click="pauseFile" :disabled="fileJob.controller.signal.aborted">暂停</button>
+    <template v-else><button @click="startFile(fileJob)">继续</button><button @click="dismissFile">退出传输</button></template>
+   </div>
+   <progress :value="fileJob.done" :max="fileJob.total||1"></progress>
+   <small>{{fileJob.done}} / {{fileJob.total}} 片 · {{fileBytes(fileJob.size)}}<template v-if="fileQueue.length"> · 另有 {{fileQueue.length}} 个排队</template></small>
+  </div>
+  <div class="fileLine fileHeader">
+   <strong>我的文件 <small>{{storageInfo.files.length}}</small></strong>
+   <input type="search" aria-label="搜索文件名" placeholder="搜索文件名" v-model="fileQuery">
+   <button @click="runTask(loadFiles)">刷新</button>
+  </div>
+  <div v-for="x in fileRows" :key="x.id" class="fileEntry">
+   <div class="fileName">
+    <strong>{{x.name}}</strong>
+    <small>{{fileBytes(x.size)}} · {{new Date(x.created.replace(' ','T')+'Z').toLocaleString('zh-CN')}}
+     <span v-if="x.received!==x.parts"> · 已传 {{x.received}} / {{x.parts}} 片</span>
+    </small>
+    <details>
+     <summary>查看服务器完整路径</summary>
+     <code>{{x.path}}</code>
+     <button @click="copyServerPath(x.path)">复制路径</button>
+     <small>服务器用唯一编号存储，下载时恢复原文件名。</small>
+    </details>
+   </div>
+   <div class="fileActions">
+    <template v-if="x.received===x.parts">
+     <button v-if="parallelSave" :disabled="!!fileJob" @click="chooseDownload(x)">并行下载</button>
+     <a :href="'/api/admin/files/'+x.id+'/download'" :download="x.name">{{parallelSave?'普通下载':'下载'}}</a>
+    </template>
+    <button v-else :disabled="!!fileJob" @click="pickFiles(x)">选择原文件续传</button>
+    <button :disabled="!!fileJob" @click="deleteFile(x)">删除</button>
+   </div>
+  </div>
+  <p class="fileEmpty" v-if="!fileRows.length">{{fileQuery?'没有匹配的文件':'还没有文件，上传后可在这里选择下载。'}}</p>
+  <div class="fileNote">
+   <small>仅房主可访问 · 独立存储，不随书房备份恢复</small>
+   <small>上传中断后，重新选择原文件即可续传。<template v-if="parallelSave">并行下载最多使用 4 个线程，续传时请选择上次保存的文件。</template><template v-else>下载由浏览器管理。</template></small>
+  </div>
+ </template>
+ <button v-else-if="!busy" @click="runTask(loadFiles)">重新加载文件列表</button>
+</section>

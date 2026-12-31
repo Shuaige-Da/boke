@@ -20,7 +20,7 @@
  <p v-if="![...archive,...inventory].some(x=>x.deleted)">回收站为空。</p>
 </template>
 <template v-if="locker==='backup'">
- <p class="asideNote">备份包括文章、私有资料、媒体、留言、AI 对话和设置，不包含登录密码和密钥。请妥善保管下载的文件。仅可恢复此服务保存的备份。</p>
+ <p class="asideNote">备份包括文章、学习资料、媒体、留言、AI 对话和站点设置，不包含「文件管理」中的文件、登录密码和密钥。请妥善保管下载的文件。仅可恢复此服务保存的备份。</p>
  <button class="primary" @click="backupAction()">创建备份</button>
  <div class="ownerRow" v-for="x in snapshots"><div>{{x.name}}<small>{{(x.size/1048576).toFixed(2)}} MB</small></div><a :href="'/api/admin/backups/'+x.name">下载</a><button @click="backupAction(x.name)">恢复</button></div>
 </template>

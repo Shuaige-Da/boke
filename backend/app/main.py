@@ -12,7 +12,7 @@ from fastapi.staticfiles import StaticFiles
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from .database import DEFAULT_DB, initialize, connect
-from .routers import auth, posts, visitors, library, house, assistant
+from .routers import auth, posts, visitors, library, house, assistant, files
 from .policy import config, enabled
 
 FRONTEND = Path(__file__).resolve().parents[2] / "frontend"
@@ -59,6 +59,7 @@ def create_app(database: Path = DEFAULT_DB) -> FastAPI:
             request.method != "GET"
             and (path.startswith("/api/auth/") or path.startswith("/api/admin/"))
             and not any(k in path for k in ("autosaves", "preview"))
+            and not path.startswith("/api/admin/files/parts/")
         ):
             with closing(connect(database)) as db, db:
                 db.execute(
@@ -78,7 +79,7 @@ def create_app(database: Path = DEFAULT_DB) -> FastAPI:
         return JSONResponse({"detail": "输入格式或长度不符合要求", "errors": errors}, 422)
 
     # include_router 把子模块中的路由注册到同一个应用及 /docs。
-    for module in (auth, posts, visitors, library, house, assistant):
+    for module in (auth, posts, visitors, library, house, assistant, files):
         app.include_router(module.router)
 
     @app.get("/", include_in_schema=False)

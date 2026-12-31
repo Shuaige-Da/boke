@@ -1,0 +1,161 @@
+.fileDesk {
+  --fileEdge: #ffe2a92b;
+  overflow-wrap: anywhere;
+}
+.fileDesk :is(.fileDrop, .fileLine, .filePlace, .fileEntry, .fileActions) {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.fileDesk .fileDrop {
+  padding: 22px 20px;
+  gap: 16px;
+  border: 1px dashed #ffdc9980;
+  background: #f8bd6510;
+  border-radius: 9px;
+}
+.fileDrop .ico {
+  width: 42px;
+  height: 36px;
+  display: block;
+}
+.fileDesk :is(.fileDrop > div, .fileLine strong, .fileName) {
+  flex: 1;
+}
+.fileDesk strong {
+  font-size: 16px;
+  color: #fff1d5;
+}
+.fileDesk small {
+  display: block;
+  margin-top: 3px;
+}
+.fileDesk .filePlace {
+  color: #dfc4a3;
+  font-size: 13px;
+  padding: 10px 0 16px;
+}
+.fileDesk code,
+.fileName strong {
+  user-select: text;
+}
+.fileServer {
+  display: flex;
+  gap: 3px 10px;
+  align-items: center;
+  flex-wrap: wrap;
+  flex: 1 1 340px;
+}
+.fileServer b {
+  color: #ffe2ad;
+  font-size: 14px;
+}
+.fileDesk :is(.fileServer, .fileName details) button {
+  padding: 2px 7px;
+  color: #ffdc92;
+  font-size: 12px;
+}
+.fileServer code {
+  flex-basis: 100%;
+  user-select: all;
+  color: #f2dbb9;
+}
+.fileDesk summary {
+  font-size: 13px;
+  padding: 0;
+}
+.filePlace details[open] {
+  width: 100%;
+}
+.fileDesk input[type="number"] {
+  width: 100px;
+}
+.fileProgress {
+  background: #ffcc8120;
+  padding: 14px;
+  border-radius: 6px;
+  margin-bottom: 12px;
+}
+.fileProgress progress {
+  display: block;
+  margin-top: 8px;
+  width: 100%;
+  height: 8px;
+  accent-color: #ffca72;
+}
+.fileHeader {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--fileEdge);
+}
+.fileHeader small {
+  display: inline;
+  margin-left: 3px;
+}
+.fileHeader input {
+  width: min(40%, 220px);
+}
+.fileDesk .fileEntry {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--fileEdge);
+}
+.fileName strong {
+  font-size: 15px;
+  font-weight: 500;
+}
+.fileName small span,
+.fileActions button:first-child {
+  color: #ffdc92;
+}
+.fileName details {
+  font-size: 12px;
+  margin-top: 3px;
+}
+.fileName code {
+  display: block;
+  margin-top: 5px;
+  user-select: all;
+}
+.fileDesk .fileProgress strong,
+.fileDesk .fileEntry .fileName {
+  min-width: min(200px, 100%);
+}
+.fileDesk .fileEmpty {
+  text-align: center;
+  color: #f6dcc0;
+  padding: 36px 0;
+  margin: 0;
+  border-bottom: 1px solid var(--fileEdge);
+}
+.fileNote {
+  margin: 16px 0;
+}
+@media (max-width: 800px) {
+  .fileDesk .fileDrop {
+    padding: 13px;
+    gap: 10px;
+  }
+  .fileDrop .ico {
+    width: 30px;
+  }
+  .fileDesk .fileDrop button,
+  .fileDesk .fileEntry .fileName {
+    flex: 1 1 100%;
+  }
+  .fileDesk strong {
+    font-size: 14px;
+  }
+  .fileDesk .filePlace {
+    gap: 6px 10px;
+    padding-bottom: 5px;
+  }
+  .fileServer {
+    flex-basis: 100%;
+  }
+  .filePlace details {
+    margin-left: auto;
+  }
+  .fileDesk .fileActions {
+    gap: 6px;
+  }
+}

@@ -465,7 +465,7 @@
     display: none;
   }
   .owner .ownerMenu button {
-    width: clamp(36px, 12vw, 49px);
+    width: min(calc((100vw - 36px) / 8), 49px);
     height: 42px;
     justify-content: center;
   }
@@ -588,6 +588,7 @@
 @media (max-width: 355px) and (orientation: portrait) {
   .owner .ownerMenu button span {
     font-size: 9px;
+    transform: scale(.9);
   }
 }
 
